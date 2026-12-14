@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#22150f">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com; frame-src https://*.firebaseapp.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fichas">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Fichas de póker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--felt:#0e5a3a;--felt2:#0a4129;--deep:#072c1c;--ivory:#f6f1e6;--ink:#10201a;--red:#e0283f;--gold:#f2c14e;--mute:#cdbba7;--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}html{background:#22150f}
+body{background:radial-gradient(120% 60% at 50% 0%,#3a2419 0%,#22150f 70%) no-repeat #22150f;color:var(--ivory);font:16px/1.5 Inter,system-ui,sans-serif;min-height:100vh;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,.num{font-family:Oswald,Impact,sans-serif;font-weight:600;line-height:1.05;letter-spacing:.01em}
+button,input,select{font:inherit;font-size:16px}
+button{min-height:46px;border:0;border-radius:12px;padding:0 16px;cursor:pointer;font-weight:700;background:var(--ivory);color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.red{background:var(--red);color:#fff}.ghost{background:transparent;color:var(--ivory);border:1.5px solid var(--line)}.gold{background:var(--gold);color:var(--ink)}
+input,select{width:100%;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:rgba(0,0,0,.25);color:var(--ivory);padding:0 12px}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+[hidden]{display:none!important}
+.chip{--c:#d62839;display:inline-block;vertical-align:middle;width:30px;height:30px;flex:none;border-radius:50%;background:radial-gradient(circle,var(--c) 0 46%,#fff 47% 52%,transparent 53%),repeating-conic-gradient(var(--c) 0 30deg,#fff 30deg 45deg);border:2px solid rgba(0,0,0,.35);box-shadow:0 1px 0 rgba(0,0,0,.3)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{text-align:center;padding-top:12px}
+.acct{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3vh;min-height:40px}.acct span{font-size:14px;color:var(--mute);margin-right:auto}.acct button{min-height:40px;padding:0 14px;font-size:14px;border-radius:999px;background:transparent;color:var(--ivory);border:1.5px solid var(--line)}.acct button.gold{background:var(--gold);color:var(--ink);border:0}
+#termsTxt a{color:var(--gold)}
+.steps{padding-left:22px;margin:0 0 16px}.steps li{margin:8px 0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}.tabs button{border-radius:999px;background:transparent;color:var(--ivory);border:1.5px solid var(--line)}.tabs button[aria-pressed=true]{background:var(--ivory);color:var(--ink)}
+.gcard{display:block;width:100%;text-align:left;font-weight:400;background:#2e1d15;color:var(--ivory);border:1px solid rgba(242,193,78,.18);border-radius:16px;padding:12px 14px;margin-top:8px}.gcard .r1{display:flex;gap:8px;align-items:baseline}.gcard .r1 b{font:600 18px Oswald,sans-serif;letter-spacing:.06em}.gcard .r1 span{margin-left:auto;font:600 18px Oswald,sans-serif}.gcard .r2{font-size:13px;color:var(--mute)}.up{color:#7fd49a}.down{color:#ff8a8a}
+#home h1{font-size:52px;margin:18px 0 6px}
+#home p{color:var(--mute);margin:0 auto 22px;max-width:30ch}
+.stacks{display:flex;justify-content:center;align-items:flex-end;gap:10px;height:150px;width:300px;margin:0 auto;box-sizing:border-box;padding-bottom:34px;border-radius:50%;background:radial-gradient(closest-side,#16784c,#0c4a31 92%);border:9px solid #5a3420;box-shadow:inset 0 0 0 3px rgba(242,193,78,.35),0 10px 30px rgba(0,0,0,.5)}
+.stk{display:flex;flex-direction:column-reverse}
+.ch{width:50px;height:12px;border-radius:50%;margin-top:-6px;border:2px solid rgba(0,0,0,.35);background:repeating-linear-gradient(90deg,var(--c) 0 9px,#fff 9px 13px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.col{display:grid;gap:10px}
+.small{font-size:13px;color:var(--mute)}
+.langs{display:flex;justify-content:center;gap:8px;margin-top:22px}
+.langs button{min-height:40px;padding:0 14px;background:transparent;color:var(--ivory);border:1.5px solid var(--line)}
+.langs button[aria-pressed=true]{background:var(--ivory);color:var(--ink)}
+</style>
+<section id="home" class="wrap">
+  <div class="acct" id="acct"></div>
+  <div class="stacks" aria-hidden="true" id="art"></div>
+  <h1 data-t="title"></h1>
+  <p data-t="tag"></p>
+  <div class="col">
+    <button class="gold" id="bResume" hidden></button>
+    <button class="red" id="bNew" data-t="create"></button>
+    <button class="ghost" id="bJoin" data-t="join"></button>
+    <button class="ghost" id="bInstall" hidden style="border-style:dashed" data-t="install"></button>
+  </div>
+  <div class="langs lgx"></div>
+  <p class="small" style="margin-top:18px" data-t="wifi"></p>
+  <p class="small"><a href="legal.html" style="color:var(--mute)" data-t="legalL"></a></p>
+</section>
+
+<style>
+.card{background:#2e1d15;border:1px solid rgba(242,193,78,.18);border-radius:18px;padding:16px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.rate{margin:16px 0;padding:12px 14px;border-radius:12px;background:var(--ivory);color:var(--ink);font-weight:700}
+.chk2{display:flex;align-items:center;gap:10px;min-height:46px;margin-top:12px;font-weight:600}.chk2 input{width:24px;min-height:24px;accent-color:#f2c14e}
+.lvr{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center;margin-top:8px;font-size:14px;color:var(--mute);font-weight:700}.lvr .x{min-height:44px;width:44px;padding:0;background:transparent;color:var(--mute);border:1.5px solid var(--line)}
+.back{background:none;color:var(--mute);min-height:40px;padding:0;font-weight:600}
+.crow{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:8px}
+.crow .chip{width:40px;height:40px;cursor:pointer;padding:0;min-height:0}
+.crow .x{min-height:44px;width:44px;padding:0;background:transparent;color:var(--mute);border:1.5px solid var(--line)}
+.chead{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;font-size:13px;color:var(--mute);margin-top:6px}
+</style>
+<section id="setup" class="wrap" hidden>
+  <button class="back" data-go="home" data-t="back"></button>
+  <div class="langs lgx" style="justify-content:flex-start;margin:4px 0 8px"></div>
+  <h2 style="font-size:36px;margin:6px 0 10px" data-t="newRoom"></h2>
+  <form class="card" id="fSetup" novalidate>
+    <label for="sName" data-t="yourName"></label>
+    <input id="sName" maxlength="18" autocomplete="nickname">
+    <label for="sCur" data-t="currency"></label>
+    <select id="sCur"></select>
+    <label data-t="chipsTitle"></label>
+    <div class="small" data-t="chipsHelp"></div>
+    <div class="chead"><span></span><span data-t="value"></span><span data-t="qty"></span><span></span></div>
+    <div id="cRows"></div>
+    <button type="button" class="ghost" id="cAdd" style="width:100%;margin-top:10px" data-t="addChip"></button>
+    <div class="two">
+      <div><label for="sSb" data-t="sb"></label><input id="sSb" type="number" inputmode="decimal" min="0" step="any"></div>
+      <div><label for="sBb" data-t="bb"></label><input id="sBb" type="number" inputmode="decimal" min="0" step="any"></div>
+    </div>
+    <label for="sMax" data-t="maxP"></label><select id="sMax"></select>
+    <label class="chk2"><input type="checkbox" id="sTimer"><span data-t="timerOn"></span></label>
+    <div class="two" id="tOpts" hidden><div><label for="sMin" data-t="every"></label><select id="sMin"></select></div><div><label for="sMode" data-t="mode"></label><select id="sMode"></select></div></div>
+    <div id="mLv" hidden><div class="small" style="margin-top:10px" data-t="manHelp"></div><div id="lvRows"></div><button type="button" class="ghost" id="lvAdd" style="width:100%;margin-top:8px" data-t="addLevel"></button></div>
+    <div class="rate" id="sRate"></div>
+    <button class="red" style="width:100%" data-t="open"></button>
+  </form>
+</section>
+
+<section id="join" class="wrap" hidden>
+  <button class="back" data-go="home" data-t="back"></button>
+  <div class="langs lgx" style="justify-content:flex-start;margin:4px 0 8px"></div>
+  <h2 style="font-size:36px;margin:6px 0 10px" data-t="joinT"></h2>
+  <form class="card" id="fJoin" novalidate>
+    <label for="jName" data-t="yourName"></label>
+    <input id="jName" maxlength="18" autocomplete="nickname">
+    <label for="jCode" data-t="code"></label>
+    <input id="jCode" maxlength="6" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.2em;font-weight:700">
+    <button class="red" style="width:100%;margin-top:16px" data-t="enter"></button>
+  </form>
+</section>
+
+<section id="auth" class="wrap" hidden>
+  <button class="back" data-go="home" data-t="back"></button>
+  <div class="tabs"><button data-a="tabLogin" id="tLogin" data-t="login"></button><button data-a="tabReg" id="tReg" data-t="register"></button></div>
+  <form class="card" id="fAuth" novalidate>
+    <div id="uRow"><label for="aUser" data-t="username"></label><input id="aUser" maxlength="18" autocomplete="username"></div>
+    <label for="aMail" data-t="email"></label><input id="aMail" type="email" autocomplete="email" inputmode="email">
+    <label for="aPass" data-t="password"></label><input id="aPass" type="password" autocomplete="current-password">
+    <div class="small" id="aHelp" style="margin-top:4px"></div>
+    <label class="chk2" id="termsRow"><input type="checkbox" id="aTerms"><span id="termsTxt" style="font-size:14px"></span></label>
+    <button class="red" id="aGo" style="width:100%;margin-top:16px"></button>
+    <button type="button" class="back" data-a="forgot" id="aForgot" style="width:100%;margin-top:6px" data-t="forgot"></button>
+  </form>
+  <p class="small" id="authMsg" style="text-align:center"></p>
+  <button class="ghost" data-go="home" style="width:100%" data-t="noAccount"></button>
+</section>
+
+<section id="hist" class="wrap" hidden>
+  <button class="back" data-go="home" data-t="back"></button>
+  <h2 style="font-size:36px;margin:6px 0 4px" data-t="myGames"></h2>
+  <div id="hList"></div>
+  <button class="ghost" data-a="dlData" style="width:100%;margin-top:28px" data-t="dlData"></button>
+  <button class="ghost" data-a="delAcct" style="width:100%;margin-top:10px;border-color:rgba(224,40,63,.5);color:#ff9aa6" data-t="delAcct"></button>
+</section>
+
+<style>
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:560px;margin:0 auto;padding:14px 16px 4px}
+.code{font-family:Oswald,sans-serif;font-size:19px;letter-spacing:.12em;color:var(--gold);margin-right:auto}
+.net{font-size:12px;color:var(--mute);order:9;flex-basis:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top button{min-height:42px;padding:0 13px;font-size:13px;border-radius:999px}
+.top .info{width:42px;padding:0;display:grid;place-items:center}
+.felt{position:relative;max-width:560px;margin:0 auto;height:420px}
+.oval{position:absolute;inset:44px 46px 40px;border-radius:50%;background:radial-gradient(closest-side,#16784c,#0c4a31 92%);border:10px solid #5a3420;box-shadow:inset 0 0 0 3px rgba(242,193,78,.35),0 10px 30px rgba(0,0,0,.5)}
+.center{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);text-align:center;width:min(50%,240px)}
+.center .st{font-size:12px;color:var(--gold);font-weight:700}
+.center .num{font-size:40px}
+.potchips{display:flex;justify-content:center;gap:3px;min-height:24px;margin:5px 0}
+.lvl{order:10;flex-basis:100%;text-align:center;padding:7px 10px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid rgba(242,193,78,.25);font-weight:700;font-size:12px;font-variant-numeric:tabular-nums;margin-top:4px}
+.seat.me .av{background:var(--ivory);border-color:var(--gold)}.seat.me .bx{background:rgba(242,193,78,.9);color:var(--ink)}
+.seat{position:absolute;width:90px;margin-left:-45px;margin-top:-46px;padding:0;min-height:0;background:none;color:var(--ivory);text-align:center;font-weight:400;border-radius:12px}
+.seat .av{width:44px;height:44px;margin:0 auto;border-radius:50%;background:#f4f1ea;color:var(--ink);font:600 20px/1 Oswald,sans-serif;display:grid;place-items:center;border:3px solid transparent}
+.seat .bx{margin-top:4px;background:rgba(0,0,0,.62);border-radius:10px;padding:3px 6px}
+.seat .nm{font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat .tt{font:500 15px/1.2 Oswald,sans-serif}
+.seat .bt{font-size:11px;font-weight:700;color:var(--gold);margin-top:2px;min-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat.d .av{border-color:var(--gold);background:var(--gold)}.seat.b .av{border-color:var(--red)}
+.seat.out{opacity:.45}.seat.out .av{background:#9aa59f}.seat.off .av{border-style:dashed;border-color:#9aa59f}
+.seat.sel .bx{box-shadow:0 0 0 2px var(--gold)}
+.felt.sm .seat{width:78px;margin-left:-39px;margin-top:-22px;display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;gap:0 3px}.felt.sm .seat .av{width:24px;height:24px;font-size:12px;border-width:2px}.felt.sm .seat .bx{margin:0;padding:2px 4px;text-align:left}.felt.sm .seat .nm{font-size:11px}.felt.sm .seat .tt{font-size:12px}.felt.sm .seat .bt{grid-column:1/-1;font-size:10px;min-height:12px;margin:1px 0 0}
+</style>
+<section id="table" hidden>
+  <div class="top">
+    <span class="code" id="tCode"></span>
+    <span class="net" id="tNet"></span>
+    <button class="ghost info" id="bInfo" aria-label="Valores"><span class="chip" style="--c:#d62839;width:20px;height:20px"></span></button>
+    <button class="ghost" id="bInvite" data-t="invite"></button>
+    <button class="ghost" id="bMoney" data-t="accounts"></button>
+    <div class="lvl" id="tLvl" hidden></div>
+  </div>
+  <div class="felt" id="felt">
+    <div class="oval"></div>
+    <div class="center">
+      <div class="st" id="tStreet"></div>
+      <div class="num" id="tPot">–</div>
+      <div class="potchips" id="tPotChips"></div>
+    </div>
+    <div id="pList"></div>
+  </div>
+</section>
+
+<style>
+#table2{background:var(--ivory);color:var(--ink);border-radius:24px 24px 0 0;min-height:52vh;padding:16px 0 40px}
+#table2>*{max-width:560px;margin-left:auto;margin-right:auto;padding-left:16px;padding-right:16px;box-sizing:border-box}
+.mehead{display:flex;align-items:baseline;gap:10px}
+.who{font-size:14px;color:#4d5f56;font-weight:600}
+.mehead .num{font-size:34px;margin-left:auto}
+.note{margin-top:6px;font-size:14px;color:#4d5f56}
+.mychips{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin-top:10px}
+.mychips div{background:#ece5d3;border-radius:12px;padding:7px 2px;text-align:center}
+.mychips b{display:block;font-size:15px}.mychips small{font-size:11px;color:#4d5f56;font-weight:600}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.acts button,#raise button{border-radius:999px;min-height:48px;background:#e7e0cf}
+.acts .grn{background:var(--felt);color:#fff}.acts .red,#raise .red{background:var(--red);color:#fff}
+#raise{margin-top:12px;padding:12px;border-radius:16px;background:#ece5d3}
+#aRange{width:100%;accent-color:var(--red);min-height:32px;padding:0;border:0;background:none}
+.betrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin-top:8px}
+.betrow input{background:#fff;color:var(--ink);border-color:#cfc6b2}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#raise .quick button{min-height:38px;padding:0 12px;font-size:14px;background:#fff}
+#bReload{width:100%;margin-top:10px;border-radius:999px}
+.host{margin-top:22px}
+.host .in{background:#ece5d3;border-radius:18px;padding:14px}
+.host h3{margin:0 0 8px;font-size:14px;color:#4d5f56;font-weight:600}
+.hbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hbtns button{border-radius:999px;background:#fff}
+.hbtns .gold{background:var(--gold)}.hbtns .red{background:var(--red);color:#fff}
+.host .small{color:#4d5f56}
+#pend{display:grid;gap:8px;margin-bottom:12px}.preq{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;background:#fff;border-radius:14px;padding:8px 8px 8px 12px}.preq button{min-height:40px;border-radius:999px;padding:0 12px;font-size:14px;background:#e7e0cf}.preq .red{background:var(--red);color:#fff}
+.log{margin-top:18px;font-size:14px;color:#6b6457;display:grid;gap:4px}
+.log div:first-child{color:var(--ink);font-weight:600}
+</style>
+<section id="table2" hidden>
+  <div id="meBox">
+    <div class="mehead"><span class="who" id="meWho"></span><span class="num" id="meStack"></span></div>
+    <button id="bMe" hidden style="min-height:38px;border-radius:999px;background:#e7e0cf;font-size:14px;margin-top:6px" data-t="backMe"></button>
+    <div class="note" id="meIn" style="margin-top:0"></div>
+    <div class="mychips" id="meChips"></div>
+    <div id="meActs">
+      <div class="acts">
+        <button id="aFold" data-t="fold"></button>
+        <button class="grn" id="aCall"></button>
+        <button class="red" id="aRaise" data-t="raiseB"></button>
+      </div>
+      <div id="raise" hidden>
+        <input id="aRange" type="range" aria-label="Monto">
+        <div class="betrow">
+          <input id="aAmt" type="number" inputmode="decimal" min="0" step="any">
+          <button id="aAll" data-t="allin"></button>
+          <button class="red" id="aBet" data-t="bet"></button>
+        </div>
+        <div class="quick" id="aQuick"></div>
+      </div>
+    </div>
+    <div class="note" id="meNote"></div>
+    <button class="red" id="bReload" hidden></button>
+  </div>
+  <div class="host" id="overBox" hidden><div class="in">
+    <h3 data-t="overT"></h3>
+    <div class="col">
+      <button class="gold" data-x="again" data-t="again" style="border-radius:999px"></button>
+      <button data-x="newcfg" data-t="newCfg" style="border-radius:999px;background:#fff"></button>
+    </div>
+  </div></div>
+  <div class="host" id="hostBox" hidden><div class="in">
+    <div id="pend" hidden></div>
+    <h3 data-t="bankT"></h3>
+    <div class="hbtns">
+      <button class="gold" id="hNew" data-t="newHand"></button>
+      <button id="hStreet" data-t="nextStreet"></button>
+      <button class="red" id="hAward" data-t="awardB"></button>
+      <button id="hUndo" data-t="undo"></button>
+      <button id="hAdd" data-t="addNoPhone"></button>
+      <button id="hClock"></button>
+      <button id="hEnd" data-t="endB"></button>
+    </div>
+    <p class="small" style="margin:10px 0 0" data-t="bankHelp"></p>
+  </div></div>
+  <div class="log" id="log"></div>
+</section>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:9;padding:12px}
+.sheet{background:var(--ivory);color:var(--ink);border-radius:20px;width:100%;max-width:520px;max-height:88vh;overflow:auto;padding:18px}
+.sheet h2{margin:0 0 10px;font-size:28px}
+.sheet .col button{background:#e7e0cf}
+.sheet .col button.red{background:var(--red);color:#fff}
+.sheet input{background:#fff;color:var(--ink);border-color:#cfc6b2}
+.sheet label{color:#4d5f56}
+.sheet .langs button{color:var(--ink);border-color:#cfc6b2}
+.sheet .langs button[aria-pressed=true]{background:var(--ink);color:var(--ivory)}
+.chk{display:flex;align-items:center;gap:10px;min-height:46px;font-weight:700;border-bottom:1px solid #e0d8c6}
+.chk input{width:22px;min-height:22px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:8px 4px;border-bottom:1px solid #e0d8c6;text-align:right}
+td:first-child,th:first-child{text-align:left}
+.pos{color:#0e7a45;font-weight:700}.neg{color:#c01d33;font-weight:700}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 16px;border-radius:12px;z-index:10;max-width:90vw;font-size:15px}
+</style>
+<div class="ov" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js" integrity="sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu" crossorigin="anonymous" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';s.integrity='sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu';s.crossOrigin='anonymous';document.head.appendChild(s)"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const rnd=n=>{const A='abcdefghijkmnopqrstuvwxyz23456789',b=new Uint8Array(n);crypto.getRandomValues(b);return Array.from(b,x=>A[x%A.length]).join('')};
+const uid=()=>rnd(10);
+const PFX='fichaspoker-v2-';
+const COLORS=['#f4f1ea','#d62839','#1f5fd1','#1e9e5a','#161616','#f2c14e','#7b3fc4','#f08a24','#e86aa6','#4cc3e6'];
+const QTY=[5,10,15,20,25,30,...Array.from({length:17},(_,i)=>40+i*10)];
+const CURS=['ARS','USD','EUR','BRL','UYU','CLP','MXN','COP','PEN','PYG','BOB','GBP'];
+
+/* ---------- idiomas ---------- */
+const L={
+es:{loc:'es-AR',title:'Fichas de póker',tag:'Ustedes ponen las cartas. Las fichas van en el celular de cada uno.',create:'Crear sala',join:'Unirme a una sala',resume:'Continuar sala {0}',wifi:'Conviene que todos estén en el mismo WiFi (o en el hotspot del que crea la sala).',back:'← Volver',newRoom:'Nueva sala',yourName:'Tu nombre',currency:'Moneda',chipsTitle:'Fichas de cada jugador',chipsHelp:'Hasta 10 tipos. Tocá el color para cambiarlo.',value:'Valor',qty:'Cantidad',addChip:'+ Agregar ficha',perPlayer:'Cada jugador entra con {0}',sb:'Ciega chica',bb:'Ciega grande',open:'Abrir sala',joinT:'Unirme',code:'Código de la sala',enter:'Entrar',invite:'Invitar',accounts:'Cuentas',potL:'Pozo',hand:'Mano {0}',streets:['Pre-flop','Flop','Turn','River'],waitNext:'Esperando la próxima mano',waitStart:'Esperando que arranque',over:'Partida terminada',fold:'Me retiro',check:'Pasar',call:'Igualar {0}',allin:'All-in',bet:'Apostar',amountPh:'Monto a apostar',raise2:'Subir ×2',half:'½ pozo',potB:'Pozo',playingFor:'Jugando por {0}',paidIn:'Puso {0} en total',noteHost:'Tocá “Nueva mano” para arrancar.',noteGuest:'La banca arranca la próxima mano.',noteFolded:'Estás afuera de esta mano.',noteAllin:'Estás all-in. Esperá el resultado.',noteBet:'Pusiste {0} en esta calle.',reload:'Recargar fichas (+{0})',outOf:'Te quedaste sin fichas.',tD:'D',tSB:'CC',tBB:'CG',you:'(vos)',disc:'desconectado',folded:'retirado',nophone:'sin celular',betTag:'apostó {0}',bankT:'Banca (solo vos ves esto)',newHand:'Nueva mano',nextStreet:'Siguiente calle',awardB:'Entregar pozo',undo:'Deshacer',addNoPhone:'Agregar jugador sin celular',endB:'Terminar partida',bankHelp:'Tocá a un jugador para jugar por él, recargarle fichas o sacarlo de la mesa.',
+lg_open:'Sala {0} abierta. Cada uno entra con {1}',lg_join:'{0} se suma con {1}',lg_fold:'{0} se retira',lg_call:'{0} iguala {1}',lg_check:'{0} pasa',lg_allin:'{0} va all-in con {1}',lg_bet:'{0} apuesta {1}',lg_raise:'{0} sube a {1}',lg_put:'{0} pone {1}',lg_hand:'Mano {0}: reparte {1}. Ciegas: {2} y {3}',lg_street:'Sale el {0}',lg_win:'{0} se lleva {1}',lg_split:'{0} se reparten {1}',lg_reload:'{0} recarga {1}',lg_leave:'{0} se levanta de la mesa',lg_end:'La partida terminó',
+e_noHand:'No hay una mano en juego.',e_out:'{0} está afuera de esta mano',e_allin:'{0} ya puso todo',e_amt:'Poné cuánto querés apostar',e_have:'Solo tenés {0}',e_min:'Para seguir tenés que poner al menos {0}',e_mult:'El monto tiene que ser múltiplo de {0}',e_pot:'Primero entregá el pozo',e_two:'Hacen falta al menos 2 jugadores con fichas',e_river:'Ya están en el river: entregá el pozo',e_win:'Elegí al menos un ganador',e_empty:'El pozo está vacío',e_inpot:'Tiene fichas en el pozo: esperá a que termine la mano',e_self:'No podés sacarte a vos',e_over:'La partida ya terminó',e_conn:'Sin conexión con la banca',e_code:'Revisá el código',e_name:'Poné tu nombre',e_val:'Cada ficha necesita un valor mayor a 0',e_dup:'Hay dos fichas con el mismo valor',e_div:'Cada valor tiene que ser múltiplo de la ficha más chica ({0})',e_blind:'Las ciegas tienen que ser múltiplo de {0}',e_reload:'Solo se puede recargar cuando te quedás sin fichas y no estás en una mano',
+valuesT:'Valores de las fichas',startW:'Cada jugador empezó con',lang:'Idioma',close:'Cerrar',cancel:'Cancelar',copied:'Copiado',copyThis:'Copiá esto',done:'Listo',inviteTxt:'Que entren a este link, o que toquen “Unirme” y pongan el código:',copyLink:'Copiar link',awardQ:'¿Quién gana {0}?',awardHelp:'Si marcás a varios, se reparten el pozo en partes iguales.',noPhoneT:'Jugador sin celular',noPhoneHelp:'Entra con {0}. Vos jugás por él tocando su nombre.',name:'Nombre',add:'Agregar',endQ:'¿Terminar la partida?',endTxt:'Se calculan las cuentas finales y nadie puede seguir apostando.',endGo:'Terminar y ver cuentas',keep:'Seguir jugando',finalAcc:'Cuentas finales',howGo:'Cómo vamos',potNote:'Lo que está en el pozo se cuenta para quien lo puso hasta que se entregue.',player:'Jugador',has:'Tiene',paid:'Puso',result:'Resultado',whoPays:'Quién le paga a quién',nobody:'Nadie le debe a nadie.',copyWa:'Copiar para WhatsApp',playFor:'Jugar por {0}',reloadFor:'Recargar: +{0}',remove:'Sacar de la mesa',entries:'{0} entradas',payments:'Pagos',room:'Sala',
+n_open:'Sala abierta',n_opening:'Abriendo sala…',n_rec:'Reconectando…',n_recov:'Recuperando la sala…',n_prob:'Problema de conexión. Reintentando…',n_local:'Sin conexión: jueguen todos desde este celular',n_conn:'Conectando…',n_ok:'Conectado',n_cut:'Se cortó. Reconectando…',n_nf:'No encuentro la sala {0}. Reintentando…',n_wait:'Esperando a la banca…',maxP:'Máximo de jugadores',timerOn:'Subir las ciegas con el tiempo',every:'Cada',mins:'{0} min',mode:'Cómo suben',modeX2:'Se duplican',modeX4:'Se cuadruplican',modeMan:'Manual',manHelp:'El nivel 1 son las ciegas de arriba. Escribí chica y grande para cada nivel siguiente. Después del último, quedan fijas.',addLevel:'+ Agregar nivel',lvShort:'Niv. {0}',nextBl:'próximas {0}/{1}',lastLv:'último nivel',raiseB:'Subir',backMe:'Volver a mis fichas',again:'Nueva partida con los mismos jugadores',newCfg:'Nueva sala con otra configuración',overGuest:'La partida terminó. Esperá a que el host arme otra.',lg_again:'Nueva partida: cada uno empieza con {0}',overT:'¿Otra partida?',acctIn:'Ingresar o crear cuenta',login:'Ingresar',register:'Crear cuenta',username:'Usuario',email:'Mail',password:'Contraseña',forgot:'Olvidé mi contraseña',noAccount:'Seguir sin cuenta',logout:'Salir',hi:'Hola, {0}',myGames:'Mis partidas',noGames:'Todavía no hay partidas guardadas. Se guardan las salas que creás vos, cuando tocás “Terminar partida”.',handsN:'{0} manos',hand1:'1 mano',playersN:'{0} jugadores',yourRes:'Tu resultado',saved:'Partida guardada en tu historial',saveErr:'No se pudo guardar la partida en tu historial',notConf:'Las cuentas todavía no están activadas en esta app.',resetSent:'Te mandamos un mail para cambiar la contraseña',e_auth:'No se pudo ingresar: revisá el mail y la contraseña',e_pass:'La contraseña necesita al menos 6 caracteres',e_inuse:'Ese mail ya tiene una cuenta',e_mail:'El mail no es válido',e_user:'Elegí un nombre de usuario',e_net:'Sin conexión. Probá de nuevo.',loginToSave:'Ingresá con tu cuenta para guardar tus partidas en el historial.',loading:'Cargando…',passHelp:'Mínimo 6 caracteres',e_taken:'Ese jugador ya está en la mesa desde otro celular. Pedile al host que lo habilite.',wantsIn:'{0} quiere entrar',accept:'Aceptar',reject:'Rechazar',waitApproval:'Esperando que el host te acepte…',e_rejected:'El host no te dejó entrar',e_slow:'Demasiados mensajes: se cortó la conexión',verifyMail:'Te mandamos un mail para confirmar tu cuenta. Confirmalo para guardar partidas.',resend:'Reenviar mail',sentAgain:'Te volvimos a mandar el mail',notVerified:'Confirmá tu mail para guardar partidas en el historial',unverified:'Mail sin confirmar',delAcct:'Borrar mi cuenta',delQ:'¿Borrar tu cuenta?',delTxt:'Se borran tu cuenta y todo tu historial. No se puede deshacer. Escribí tu contraseña para confirmar.',delGo:'Borrar definitivamente',deleted:'Tu cuenta y tu historial fueron borrados',unlock:'Dejar que vuelva a entrar desde otro celular',unlocked:'Listo: puede volver a entrar desde otro celular',install:'Instalar en el celular',iosT:'Instalar en iPhone',iosSteps:['Abrí este link en Safari (en otros navegadores de iPhone puede no aparecer la opción).','Tocá el botón Compartir: el cuadrado con la flecha hacia arriba.','Bajá y elegí “Agregar a inicio”.','Tocá “Agregar”. El ícono de Fichas queda en tu pantalla.'],andT:'Instalar en Android',andSteps:['Abrí este link en Chrome.','Tocá el menú ⋮ arriba a la derecha.','Elegí “Instalar app” o “Agregar a pantalla de inicio”.','Confirmá. El ícono de Fichas queda en tu pantalla.'],e_many:'Demasiados intentos. Esperá unos minutos y probá de nuevo.',acceptTerms:'Acepto los {0} y la {1}',termsW:'términos de uso',privW:'política de privacidad',e_terms:'Tenés que aceptar los términos y la política de privacidad',dlData:'Descargar mis datos',legalL:'Privacidad y términos',level:'Nivel {0}',blindsNow:'ciegas {0}/{1}',nextIn:'suben en {0}',paused:'reloj en pausa',startsFirst:'el reloj arranca con la primera mano',pause:'Pausar reloj',resumeC:'Seguir reloj',lg_level:'Suben las ciegas: {0}/{1} (nivel {2})',lg_pause:'Reloj en pausa',lg_resume:'Sigue el reloj',e_full:'La sala está llena ({0} jugadores)',timerInfo:'Las ciegas suben cada {0} min',applyNext:'Las nuevas ciegas valen desde la próxima mano.'},
+en:{loc:'en-US',title:'Poker chips',tag:'You bring the cards. The chips live on everyone’s phone.',create:'Create room',join:'Join a room',resume:'Resume room {0}',wifi:'Best if everyone is on the same Wi-Fi (or the host’s hotspot).',back:'← Back',newRoom:'New room',yourName:'Your name',currency:'Currency',chipsTitle:'Chips per player',chipsHelp:'Up to 10 kinds. Tap the colour to change it.',value:'Value',qty:'Quantity',addChip:'+ Add chip',perPlayer:'Each player starts with {0}',sb:'Small blind',bb:'Big blind',open:'Open room',joinT:'Join',code:'Room code',enter:'Enter',invite:'Invite',accounts:'Totals',potL:'Pot',hand:'Hand {0}',streets:['Pre-flop','Flop','Turn','River'],waitNext:'Waiting for the next hand',waitStart:'Waiting to start',over:'Game over',fold:'Fold',check:'Check',call:'Call {0}',allin:'All-in',bet:'Bet',amountPh:'Amount to bet',raise2:'Raise ×2',half:'½ pot',potB:'Pot',playingFor:'Playing for {0}',paidIn:'Bought in {0} in total',noteHost:'Tap “New hand” to start.',noteGuest:'The bank starts the next hand.',noteFolded:'You are out of this hand.',noteAllin:'You are all-in. Wait for the result.',noteBet:'You put {0} in this round.',reload:'Reload chips (+{0})',outOf:'You ran out of chips.',tD:'D',tSB:'SB',tBB:'BB',you:'(you)',disc:'disconnected',folded:'folded',nophone:'no phone',betTag:'bet {0}',bankT:'Bank (only you see this)',newHand:'New hand',nextStreet:'Next street',awardB:'Award pot',undo:'Undo',addNoPhone:'Add player without phone',endB:'End game',bankHelp:'Tap a player to play for them, reload their chips or remove them.',
+lg_open:'Room {0} open. Everyone starts with {1}',lg_join:'{0} joins with {1}',lg_fold:'{0} folds',lg_call:'{0} calls {1}',lg_check:'{0} checks',lg_allin:'{0} goes all-in with {1}',lg_bet:'{0} bets {1}',lg_raise:'{0} raises to {1}',lg_put:'{0} puts in {1}',lg_hand:'Hand {0}: {1} deals. Blinds: {2} and {3}',lg_street:'Here comes the {0}',lg_win:'{0} wins {1}',lg_split:'{0} split {1}',lg_reload:'{0} reloads {1}',lg_leave:'{0} leaves the table',lg_end:'The game is over',
+e_noHand:'No hand in play.',e_out:'{0} is out of this hand',e_allin:'{0} is already all-in',e_amt:'Enter how much you want to bet',e_have:'You only have {0}',e_min:'You need at least {0} to stay in',e_mult:'The amount must be a multiple of {0}',e_pot:'Award the pot first',e_two:'You need at least 2 players with chips',e_river:'Already on the river: award the pot',e_win:'Pick at least one winner',e_empty:'The pot is empty',e_inpot:'They have chips in the pot: wait for the hand to end',e_self:'You can’t remove yourself',e_over:'The game is over',e_conn:'No connection to the bank',e_code:'Check the code',e_name:'Enter your name',e_val:'Every chip needs a value above 0',e_dup:'Two chips have the same value',e_div:'Every value must be a multiple of the smallest chip ({0})',e_blind:'Blinds must be a multiple of {0}',e_reload:'You can only reload when you are out of chips and not in a hand',
+valuesT:'Chip values',startW:'Each player started with',lang:'Language',close:'Close',cancel:'Cancel',copied:'Copied',copyThis:'Copy this',done:'Done',inviteTxt:'Open this link, or tap “Join” and enter the code:',copyLink:'Copy link',awardQ:'Who wins {0}?',awardHelp:'Tick several to split the pot evenly.',noPhoneT:'Player without phone',noPhoneHelp:'Starts with {0}. You play for them by tapping their name.',name:'Name',add:'Add',endQ:'End the game?',endTxt:'Final totals are worked out and nobody can bet any more.',endGo:'End and see totals',keep:'Keep playing',finalAcc:'Final totals',howGo:'Current totals',potNote:'Chips in the pot count for whoever put them in until it is awarded.',player:'Player',has:'Has',paid:'Paid',result:'Result',whoPays:'Who pays whom',nobody:'Nobody owes anything.',copyWa:'Copy for WhatsApp',playFor:'Play for {0}',reloadFor:'Reload: +{0}',remove:'Remove from table',entries:'{0} buy-ins',payments:'Payments',room:'Room',
+n_open:'Room open',n_opening:'Opening room…',n_rec:'Reconnecting…',n_recov:'Recovering the room…',n_prob:'Connection problem. Retrying…',n_local:'Offline: everyone plays on this phone',n_conn:'Connecting…',n_ok:'Connected',n_cut:'Connection lost. Reconnecting…',n_nf:'Can’t find room {0}. Retrying…',n_wait:'Waiting for the bank…',maxP:'Maximum players',timerOn:'Raise the blinds over time',every:'Every',mins:'{0} min',mode:'How they rise',modeX2:'Double',modeX4:'Quadruple',modeMan:'Manual',manHelp:'Level 1 is the blinds above. Enter small and big for each next level. After the last one they stay fixed.',addLevel:'+ Add level',lvShort:'Lvl {0}',nextBl:'next {0}/{1}',lastLv:'last level',raiseB:'Raise',backMe:'Back to my chips',again:'New game with the same players',newCfg:'New room with other settings',overGuest:'The game is over. Wait for the host to start another.',lg_again:'New game: everyone starts with {0}',overT:'Another game?',acctIn:'Sign in or create account',login:'Sign in',register:'Create account',username:'Username',email:'Email',password:'Password',forgot:'I forgot my password',noAccount:'Continue without account',logout:'Sign out',hi:'Hi, {0}',myGames:'My games',noGames:'No saved games yet. Rooms you create are saved when you tap “End game”.',handsN:'{0} hands',hand1:'1 hand',playersN:'{0} players',yourRes:'Your result',saved:'Game saved to your history',saveErr:'Could not save the game to your history',notConf:'Accounts are not switched on in this app yet.',resetSent:'We sent you an email to reset your password',e_auth:'Could not sign in: check the email and password',e_pass:'The password needs at least 6 characters',e_inuse:'That email already has an account',e_mail:'The email is not valid',e_user:'Choose a username',e_net:'No connection. Try again.',loginToSave:'Sign in to save your games to your history.',loading:'Loading…',passHelp:'At least 6 characters',e_taken:'That player is already at the table on another phone. Ask the host to let them back in.',wantsIn:'{0} wants to join',accept:'Accept',reject:'Reject',waitApproval:'Waiting for the host to let you in…',e_rejected:'The host did not let you in',e_slow:'Too many messages: connection closed',verifyMail:'We sent you an email to confirm your account. Confirm it to save games.',resend:'Resend email',sentAgain:'We sent the email again',notVerified:'Confirm your email to save games to your history',unverified:'Email not confirmed',delAcct:'Delete my account',delQ:'Delete your account?',delTxt:'Your account and all your history are deleted. This cannot be undone. Enter your password to confirm.',delGo:'Delete for good',deleted:'Your account and history were deleted',unlock:'Let them rejoin from another phone',unlocked:'Done: they can rejoin from another phone',install:'Install on your phone',iosT:'Install on iPhone',iosSteps:['Open this link in Safari (other iPhone browsers may not show the option).','Tap the Share button: the square with the arrow pointing up.','Scroll down and choose “Add to Home Screen”.','Tap “Add”. The Fichas icon appears on your screen.'],andT:'Install on Android',andSteps:['Open this link in Chrome.','Tap the ⋮ menu at the top right.','Choose “Install app” or “Add to Home screen”.','Confirm. The Fichas icon appears on your screen.'],e_many:'Too many attempts. Wait a few minutes and try again.',acceptTerms:'I accept the {0} and the {1}',termsW:'terms of use',privW:'privacy policy',e_terms:'You need to accept the terms and the privacy policy',dlData:'Download my data',legalL:'Privacy and terms',level:'Level {0}',blindsNow:'blinds {0}/{1}',nextIn:'up in {0}',paused:'clock paused',startsFirst:'the clock starts with the first hand',pause:'Pause clock',resumeC:'Resume clock',lg_level:'Blinds go up: {0}/{1} (level {2})',lg_pause:'Clock paused',lg_resume:'Clock resumed',e_full:'The room is full ({0} players)',timerInfo:'Blinds go up every {0} min',applyNext:'New blinds apply from the next hand.'},
+pt:{loc:'pt-BR',title:'Fichas de pôquer',tag:'Vocês trazem as cartas. As fichas ficam no celular de cada um.',create:'Criar sala',join:'Entrar numa sala',resume:'Continuar sala {0}',wifi:'O ideal é todos no mesmo Wi-Fi (ou no hotspot de quem cria a sala).',back:'← Voltar',newRoom:'Nova sala',yourName:'Seu nome',currency:'Moeda',chipsTitle:'Fichas de cada jogador',chipsHelp:'Até 10 tipos. Toque na cor para trocá-la.',value:'Valor',qty:'Quantidade',addChip:'+ Adicionar ficha',perPlayer:'Cada jogador entra com {0}',sb:'Small blind',bb:'Big blind',open:'Abrir sala',joinT:'Entrar',code:'Código da sala',enter:'Entrar',invite:'Convidar',accounts:'Contas',potL:'Pote',hand:'Mão {0}',streets:['Pré-flop','Flop','Turn','River'],waitNext:'Esperando a próxima mão',waitStart:'Esperando começar',over:'Partida encerrada',fold:'Desistir',check:'Passar',call:'Pagar {0}',allin:'All-in',bet:'Apostar',amountPh:'Valor da aposta',raise2:'Aumentar ×2',half:'½ pote',potB:'Pote',playingFor:'Jogando por {0}',paidIn:'Colocou {0} no total',noteHost:'Toque em “Nova mão” para começar.',noteGuest:'A banca começa a próxima mão.',noteFolded:'Você está fora desta mão.',noteAllin:'Você está all-in. Aguarde o resultado.',noteBet:'Você colocou {0} nesta rodada.',reload:'Recarregar fichas (+{0})',outOf:'Suas fichas acabaram.',tD:'D',tSB:'SB',tBB:'BB',you:'(você)',disc:'desconectado',folded:'desistiu',nophone:'sem celular',betTag:'apostou {0}',bankT:'Banca (só você vê isto)',newHand:'Nova mão',nextStreet:'Próxima rodada',awardB:'Entregar pote',undo:'Desfazer',addNoPhone:'Adicionar jogador sem celular',endB:'Encerrar partida',bankHelp:'Toque num jogador para jogar por ele, recarregar fichas ou tirá-lo da mesa.',
+lg_open:'Sala {0} aberta. Cada um entra com {1}',lg_join:'{0} entra com {1}',lg_fold:'{0} desiste',lg_call:'{0} paga {1}',lg_check:'{0} passa',lg_allin:'{0} vai all-in com {1}',lg_bet:'{0} aposta {1}',lg_raise:'{0} aumenta para {1}',lg_put:'{0} coloca {1}',lg_hand:'Mão {0}: {1} dá as cartas. Blinds: {2} e {3}',lg_street:'Sai o {0}',lg_win:'{0} leva {1}',lg_split:'{0} dividem {1}',lg_reload:'{0} recarrega {1}',lg_leave:'{0} sai da mesa',lg_end:'A partida terminou',
+e_noHand:'Não há mão em jogo.',e_out:'{0} está fora desta mão',e_allin:'{0} já está all-in',e_amt:'Digite quanto quer apostar',e_have:'Você só tem {0}',e_min:'Para continuar precisa colocar pelo menos {0}',e_mult:'O valor tem que ser múltiplo de {0}',e_pot:'Primeiro entregue o pote',e_two:'São necessários pelo menos 2 jogadores com fichas',e_river:'Já estão no river: entregue o pote',e_win:'Escolha pelo menos um vencedor',e_empty:'O pote está vazio',e_inpot:'Tem fichas no pote: espere a mão terminar',e_self:'Você não pode se tirar',e_over:'A partida já terminou',e_conn:'Sem conexão com a banca',e_code:'Confira o código',e_name:'Digite seu nome',e_val:'Cada ficha precisa de um valor maior que 0',e_dup:'Há duas fichas com o mesmo valor',e_div:'Cada valor tem que ser múltiplo da menor ficha ({0})',e_blind:'Os blinds têm que ser múltiplos de {0}',e_reload:'Só dá para recarregar quando as fichas acabam e você não está numa mão',
+valuesT:'Valores das fichas',startW:'Cada jogador começou com',lang:'Idioma',close:'Fechar',cancel:'Cancelar',copied:'Copiado',copyThis:'Copie isto',done:'Pronto',inviteTxt:'Entrem por este link, ou toquem em “Entrar” e digitem o código:',copyLink:'Copiar link',awardQ:'Quem ganha {0}?',awardHelp:'Se marcar vários, o pote é dividido em partes iguais.',noPhoneT:'Jogador sem celular',noPhoneHelp:'Entra com {0}. Você joga por ele tocando no nome.',name:'Nome',add:'Adicionar',endQ:'Encerrar a partida?',endTxt:'As contas finais são calculadas e ninguém pode mais apostar.',endGo:'Encerrar e ver contas',keep:'Continuar jogando',finalAcc:'Contas finais',howGo:'Como estamos',potNote:'O que está no pote conta para quem colocou até ser entregue.',player:'Jogador',has:'Tem',paid:'Colocou',result:'Resultado',whoPays:'Quem paga quem',nobody:'Ninguém deve nada.',copyWa:'Copiar para o WhatsApp',playFor:'Jogar por {0}',reloadFor:'Recarregar: +{0}',remove:'Tirar da mesa',entries:'{0} entradas',payments:'Pagamentos',room:'Sala',
+n_open:'Sala aberta',n_opening:'Abrindo sala…',n_rec:'Reconectando…',n_recov:'Recuperando a sala…',n_prob:'Problema de conexão. Tentando de novo…',n_local:'Sem conexão: joguem todos neste celular',n_conn:'Conectando…',n_ok:'Conectado',n_cut:'Caiu. Reconectando…',n_nf:'Não encontro a sala {0}. Tentando de novo…',n_wait:'Esperando a banca…',maxP:'Máximo de jogadores',timerOn:'Aumentar os blinds com o tempo',every:'A cada',mins:'{0} min',mode:'Como aumentam',modeX2:'Dobram',modeX4:'Quadruplicam',modeMan:'Manual',manHelp:'O nível 1 são os blinds acima. Escreva small e big para cada nível seguinte. Depois do último, ficam fixos.',addLevel:'+ Adicionar nível',lvShort:'Nív. {0}',nextBl:'próximos {0}/{1}',lastLv:'último nível',raiseB:'Aumentar',backMe:'Voltar às minhas fichas',again:'Nova partida com os mesmos jogadores',newCfg:'Nova sala com outra configuração',overGuest:'A partida terminou. Espere o host começar outra.',lg_again:'Nova partida: cada um começa com {0}',overT:'Outra partida?',acctIn:'Entrar ou criar conta',login:'Entrar',register:'Criar conta',username:'Usuário',email:'E-mail',password:'Senha',forgot:'Esqueci minha senha',noAccount:'Continuar sem conta',logout:'Sair',hi:'Olá, {0}',myGames:'Minhas partidas',noGames:'Ainda não há partidas salvas. As salas que você cria são salvas ao tocar em “Encerrar partida”.',handsN:'{0} mãos',hand1:'1 mão',playersN:'{0} jogadores',yourRes:'Seu resultado',saved:'Partida salva no seu histórico',saveErr:'Não foi possível salvar a partida no histórico',notConf:'As contas ainda não estão ativadas neste app.',resetSent:'Enviamos um e-mail para trocar a senha',e_auth:'Não foi possível entrar: confira o e-mail e a senha',e_pass:'A senha precisa de pelo menos 6 caracteres',e_inuse:'Esse e-mail já tem conta',e_mail:'O e-mail não é válido',e_user:'Escolha um nome de usuário',e_net:'Sem conexão. Tente de novo.',loginToSave:'Entre com sua conta para salvar suas partidas no histórico.',loading:'Carregando…',passHelp:'Mínimo 6 caracteres',e_taken:'Esse jogador já está na mesa em outro celular. Peça ao host para liberar.',wantsIn:'{0} quer entrar',accept:'Aceitar',reject:'Recusar',waitApproval:'Esperando o host aceitar você…',e_rejected:'O host não deixou você entrar',e_slow:'Mensagens demais: conexão encerrada',verifyMail:'Enviamos um e-mail para confirmar sua conta. Confirme para salvar partidas.',resend:'Reenviar e-mail',sentAgain:'Enviamos o e-mail de novo',notVerified:'Confirme seu e-mail para salvar partidas no histórico',unverified:'E-mail não confirmado',delAcct:'Apagar minha conta',delQ:'Apagar sua conta?',delTxt:'Sua conta e todo o histórico serão apagados. Não dá para desfazer. Digite sua senha para confirmar.',delGo:'Apagar definitivamente',deleted:'Sua conta e seu histórico foram apagados',unlock:'Deixar entrar de novo por outro celular',unlocked:'Pronto: pode entrar de novo por outro celular',install:'Instalar no celular',iosT:'Instalar no iPhone',iosSteps:['Abra este link no Safari (em outros navegadores do iPhone a opção pode não aparecer).','Toque no botão Compartilhar: o quadrado com a seta para cima.','Role e escolha “Adicionar à Tela de Início”.','Toque em “Adicionar”. O ícone do Fichas aparece na sua tela.'],andT:'Instalar no Android',andSteps:['Abra este link no Chrome.','Toque no menu ⋮ no canto superior direito.','Escolha “Instalar app” ou “Adicionar à tela inicial”.','Confirme. O ícone do Fichas aparece na sua tela.'],e_many:'Tentativas demais. Espere alguns minutos e tente de novo.',acceptTerms:'Aceito os {0} e a {1}',termsW:'termos de uso',privW:'política de privacidade',e_terms:'Você precisa aceitar os termos e a política de privacidade',dlData:'Baixar meus dados',legalL:'Privacidade e termos',level:'Nível {0}',blindsNow:'blinds {0}/{1}',nextIn:'sobem em {0}',paused:'relógio pausado',startsFirst:'o relógio começa com a primeira mão',pause:'Pausar relógio',resumeC:'Retomar relógio',lg_level:'Os blinds sobem: {0}/{1} (nível {2})',lg_pause:'Relógio pausado',lg_resume:'Relógio retomado',e_full:'A sala está cheia ({0} jogadores)',timerInfo:'Os blinds sobem a cada {0} min',applyNext:'Os novos blinds valem a partir da próxima mão.'}};
+let lang=LS.get('fp-lang')||((navigator.language||'es').slice(0,2)==='pt'?'pt':(navigator.language||'es').slice(0,2)==='en'?'en':'es');
+const t=(k,...a)=>{const s=(L[lang][k]??L.es[k]??k);return typeof s==='string'?s.replace(/\{(\d)\}/g,(_,i)=>a[i]??''):s};
+
+let me=LS.get('fp-me')||{id:uid(),name:''};if(!me.sec)me.sec=rnd(32);LS.set('fp-me',me);
+let off=0,role=null,S=null,peer=null,hostConn=null,hist=[],actor=null,retry=null,netKey=['n_wait'];
+const conns=new Map();
+
+/* ---------- utilidades ---------- */
+const cents=x=>Math.round(parseFloat(String(x).replace(',','.'))*100);
+function money(c,cur){cur=cur||(S&&S.cfg.currency)||'ARS';const v=c/100;try{return new Intl.NumberFormat(t('loc'),{style:'currency',currency:cur,minimumFractionDigits:0,maximumFractionDigits:2}).format(v)}catch(e){return cur+' '+v}}
+const nf=n=>new Intl.NumberFormat(t('loc')).format(n);
+function show(id){for(const x of ['home','setup','join','table','auth','hist'])$('#'+x).hidden=x!==id;$('#table2').hidden=id!=='table';window.scrollTo(0,0)}
+let tt;function toast(m){const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,3400)}
+function setNet(...k){netKey=k;$('#tNet').textContent=t(...k)}
+function sheet(html){$('#sheet').innerHTML=html;$('#ov').hidden=false}
+function closeSheet(){$('#ov').hidden=true;$('#sheet').innerHTML='';delete $('#sheet').dataset.pid}
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeSheet()});
+async function copy(text){try{await navigator.clipboard.writeText(text);toast(t('copied'))}catch(e){sheet(`<h2>${t('copyThis')}</h2><textarea style="width:100%;height:200px;font:14px Inter">${esc(text)}</textarea><div class="col" style="margin-top:10px"><button data-x="close">${t('done')}</button></div>`)}}
+const chipHtml=(col,sz)=>`<span class="chip" style="--c:${esc(col)}${sz?`;width:${sz}px;height:${sz}px`:''}"></span>`;
+const fmtArg=a=>a&&typeof a==='object'&&'m' in a?money(a.m):a&&typeof a==='object'&&'st' in a?t('streets')[a.st]:a;
+const lgText=e=>t(e[0],...e.slice(1).map(fmtArg));
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  $('#aAmt').placeholder=t('amountPh');$('#bInfo').setAttribute('aria-label',t('valuesT'));
+  document.title=t('title');
+  document.querySelectorAll('.lgx').forEach(e=>e.innerHTML=langBtns());
+  if(!$('#setup').hidden)setupRate();
+  if(typeof drawAcct==='function'){drawAcct();drawAuth()}
+  fillTimerOpts();if(typeof drawLv==='function'&&!$('#mLv').hidden)drawLv();
+  $('#tNet').textContent=t(...netKey);
+  const sv=LS.get('fp-host');if(sv&&!sv.over)$('#bResume').textContent=t('resume',sv.code);
+  render();
+}
+const langBtns=()=>[['es','Español'],['en','English'],['pt','Português']].map(([k,n])=>`<button data-lang="${k}" aria-pressed="${k===lang}">${n}</button>`).join('');
+
+/* ---------- fichas ---------- */
+const V=s=>s.cfg.chips.map(c=>c.v);
+const unit=s=>Math.min(...V(s));
+const total=(s,c)=>c.reduce((a,n,i)=>a+n*s.cfg.chips[i].v,0);
+const startCounts=s=>s.cfg.chips.map(c=>c.q);
+const startTotal=s=>total(s,startCounts(s));
+function decomp(s,amt,from){const v=V(s),c=v.map(()=>0);for(let i=from||0;i<v.length;i++){c[i]=Math.floor(amt/v[i]);amt-=c[i]*v[i]}return c}
+function addTo(s,c,amt){decomp(s,amt).forEach((n,i)=>c[i]+=n)}
+function takeFrom(s,c,amt){
+  const v=V(s);let r=amt,guard=0;
+  while(r>0&&guard++<500){
+    for(let i=0;i<v.length;i++)while(c[i]>0&&v[i]<=r){c[i]--;r-=v[i]}
+    if(r<=0)break;
+    let k=-1;for(let i=v.length-1;i>=0;i--)if(c[i]>0&&v[i]>r){k=i;break}
+    if(k<0)break;
+    c[k]--;decomp(s,v[k],k+1).forEach((n,i)=>c[i]+=n);
+  }
+}
+
+/* ---------- motor (lo corre la banca) ---------- */
+const find=(s,id)=>s.players.find(p=>p.id===id);
+const stk=(s,p)=>total(s,p.c);
+const potOf=s=>s.players.reduce((a,p)=>a+p.put,0);
+const maxBet=s=>Math.max(0,...s.players.map(p=>p.bet));
+function log(s,...e){s.log.unshift(e);if(s.log.length>40)s.log.length=40}
+function mkP(s,id,name,local){return{id,name,c:startCounts(s),bought:startTotal(s),buys:1,bet:0,put:0,folded:false,on:true,local:!!local}}
+function putIn(s,p,n){n=Math.max(0,Math.min(n,stk(s,p)));takeFrom(s,p.c,n);p.bet+=n;p.put+=n;return n}
+
+function act(s,pid,a,amt){
+  const p=find(s,pid);if(!p)return ['e_noHand'];
+  if(!s.hand.live)return ['e_noHand'];
+  if(p.folded)return ['e_out',p.name];
+  const have=stk(s,p);
+  if(have<=0&&a!=='fold')return ['e_allin',p.name];
+  const tc=maxBet(s),u=unit(s);
+  if(a==='fold'){p.folded=true;log(s,'lg_fold',p.name)}
+  else if(a==='call'){const n=putIn(s,p,tc-p.bet);n?log(s,stk(s,p)?'lg_call':'lg_allin',p.name,{m:n}):log(s,'lg_check',p.name)}
+  else if(a==='allin'){const n=putIn(s,p,have);log(s,'lg_allin',p.name,{m:n})}
+  else if(a==='bet'){
+    amt=Math.round(+amt);
+    if(!(amt>0))return ['e_amt'];
+    if(amt>have)return ['e_have',{m:have}];
+    if(amt%u&&amt!==have)return ['e_mult',{m:u}];
+    if(p.bet+amt<tc&&amt<have)return ['e_min',{m:tc-p.bet}];
+    putIn(s,p,amt);
+    if(!stk(s,p))log(s,'lg_allin',p.name,{m:amt});
+    else if(p.bet>tc)log(s,tc?'lg_raise':'lg_bet',p.name,{m:p.bet});
+    else log(s,'lg_put',p.name,{m:amt});
+  } else return ['e_noHand'];
+  return null;
+}
+function newHand(s){
+  if(potOf(s)>0)return ['e_pot'];
+  const P=s.players,n=P.length,has=i=>stk(s,P[i])>0;
+  if(P.filter((p,i)=>has(i)).length<2)return ['e_two'];
+  const nxt=i=>{for(let k=1;k<=n;k++){const j=(i+k)%n;if(has(j))return j}return i};
+  let di=P.findIndex(p=>p.id===s.hand.d);if(di<0)di=n-1;
+  const d=nxt(di),heads=P.filter((p,i)=>has(i)).length===2,sb=heads?d:nxt(d),bb=nxt(sb);
+  P.forEach((p,i)=>{p.bet=0;p.put=0;p.folded=!has(i)});
+  s.hand={n:s.hand.n+1,street:0,live:true,d:P[d].id,sb:P[sb].id,bb:P[bb].id};
+  putIn(s,P[sb],s.lv.sb);putIn(s,P[bb],s.lv.bb);
+  if(s.cfg.timer.on&&!s.lv.end&&s.lv.left==null&&!s.lv.last)s.lv.end=Date.now()+s.cfg.timer.min*60000;
+  log(s,'lg_hand',s.hand.n,P[d].name,P[sb].name,P[bb].name);
+  return null;
+}
+function nextStreet(s){
+  if(!s.hand.live)return ['e_noHand'];
+  if(s.hand.street>=3)return ['e_river'];
+  s.players.forEach(p=>p.bet=0);s.hand.street++;log(s,'lg_street',{st:s.hand.street});return null;
+}
+function award(s,ids){
+  const W=ids.map(id=>find(s,id)).filter(Boolean);if(!W.length)return ['e_win'];
+  const pot=potOf(s);if(!pot)return ['e_empty'];
+  const u=unit(s),sh=Math.floor(pot/W.length/u)*u;let rem=pot-sh*W.length;
+  W.forEach((p,i)=>addTo(s,p.c,sh+(i===0?rem:0)));
+  s.players.forEach(p=>{p.bet=0;p.put=0});s.hand.live=false;
+  W.length>1?log(s,'lg_split',W.map(p=>p.name).join(', '),{m:pot}):log(s,'lg_win',W[0].name,{m:pot});
+  return null;
+}
+function reload(s,pid,byPlayer){
+  const p=find(s,pid);if(!p)return ['e_noHand'];
+  if(byPlayer&&(stk(s,p)>0||(s.hand.live&&p.put>0)))return ['e_reload'];
+  startCounts(s).forEach((n,i)=>p.c[i]+=n);p.bought+=startTotal(s);p.buys++;
+  log(s,'lg_reload',p.name,{m:startTotal(s)});return null;
+}
+function removeP(s,pid){const p=find(s,pid);if(p.put>0)return ['e_inpot'];if(pid===me.id)return ['e_self'];s.players=s.players.filter(x=>x!==p);s.gone.push({name:p.name,val:stk(s,p),bought:p.bought});log(s,'lg_leave',p.name);return null}
+function settle(s){
+  const rows=[...s.players.map(p=>({name:p.name,val:(p.c?stk(s,p):p.tot)+p.put,in:p.bought})),...s.gone.map(g=>({name:g.name,val:g.val,in:g.bought}))];
+  rows.forEach(r=>r.res=r.val-r.in);
+  const cr=rows.filter(r=>r.res>0).map(r=>({n:r.name,a:r.res})).sort((a,b)=>b.a-a.a);
+  const db=rows.filter(r=>r.res<0).map(r=>({n:r.name,a:-r.res})).sort((a,b)=>b.a-a.a);
+  const pay=[];let i=0,j=0;
+  while(i<db.length&&j<cr.length){const x=Math.min(db[i].a,cr[j].a);if(x>0)pay.push({f:db[i].n,t:cr[j].n,a:x});db[i].a-=x;cr[j].a-=x;if(!db[i].a)i++;if(!cr[j].a)j++}
+  return {rows,pay};
+}
+
+/* ---------- red: banca ---------- */
+function snap(){hist.push(JSON.stringify(S));if(hist.length>30)hist.shift()}
+function viewFor(pid){const v=JSON.parse(JSON.stringify(S));v.players.forEach(p=>{delete p.sec;if(p.id!==pid){p.tot=stk(S,p);p.c=null}});v.now=Date.now();return v}
+function commit(){LS.set('fp-host',S);for(const c of conns.values()){try{if(c.open)c.send({t:'state',s:viewFor(c.pid)})}catch(e){}}render()}
+function hostDo(fn){snap();const err=fn(S);if(err){hist.pop();toast(t(...err.map(fmtArg)));return false}commit();return true}
+function startHost(){
+  role='host';actor=me.id;show('table');render();
+  if(!window.Peer){setNet('n_local');setTimeout(()=>{if(window.Peer&&!peer)startHost()},3000);return}
+  setNet('n_opening');
+  peer=new Peer(PFX+S.code,{debug:0});
+  peer.on('open',()=>setNet('n_open'));
+  peer.on('connection',c=>{
+    c.on('data',d=>onHostMsg(c,d));
+    c.on('close',()=>{const was=conns.get(c.peer)===c;if(was)conns.delete(c.peer);if(pending.delete(c.peer))drawPending();const p=was&&c.pid&&find(S,c.pid);if(p&&![...conns.values()].some(o=>o.pid===c.pid)){p.on=false;commit()}});
+  });
+  peer.on('disconnected',()=>{setNet('n_rec');setTimeout(()=>{try{if(!peer.destroyed)peer.reconnect()}catch(e){}},1500)});
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'){setNet('n_recov');try{peer.destroy()}catch(x){}peer=null;setTimeout(startHost,4000)}
+    else if(e.type!=='peer-unavailable')setNet('n_prob',e.type);
+  });
+}
+const pending=new Map();
+function rateOk(c){
+  const now=Date.now();c._r=(c._r||[]).filter(x=>now-x<5000);c._r.push(now);
+  if(c._r.length>60){try{c.send({t:'err',e:['e_slow']})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},150);return false}
+  return c._r.filter(x=>now-x<1000).length<=12;
+}
+function drawPending(){
+  const el=$('#pend');if(!el)return;
+  el.hidden=!pending.size||role!=='host';
+  el.innerHTML=[...pending.entries()].map(([k,q])=>`<div class="preq"><b>${esc(t('wantsIn',q.name))}</b><button class="red" data-pa="${esc(k)}">${t('accept')}</button><button data-pr="${esc(k)}">${t('reject')}</button></div>`).join('');
+}
+function acceptJoin(k){
+  const q=pending.get(k);if(!q)return;pending.delete(k);
+  if(!q.c.open){drawPending();return}
+  if(S.players.length>=S.cfg.max){try{q.c.send({t:'err',e:['e_full',S.cfg.max]})}catch(e){}drawPending();return}
+  snap();const p=mkP(S,q.id,q.name);p.sec=q.sec;p.folded=S.hand.live;S.players.push(p);log(S,'lg_join',q.name,{m:startTotal(S)});
+  q.c.pid=q.id;conns.set(q.c.peer,q.c);drawPending();commit();
+}
+function rejectJoin(k){
+  const q=pending.get(k);if(!q)return;pending.delete(k);
+  try{q.c.send({t:'err',e:['e_rejected'],stop:true})}catch(e){}
+  setTimeout(()=>{try{q.c.close()}catch(e){}},300);drawPending();
+}
+function onHostMsg(c,d){
+  if(!rateOk(c))return;
+  if(!d||typeof d!=='object'||Array.isArray(d))return;
+  if(d.t==='join'){
+    const id=String(d.id||'').slice(0,20),sec=String(d.sec||'').slice(0,64),name=String(d.name||'').trim().slice(0,18)||'?';
+    if(!id||sec.length<16)return;
+    const p=find(S,id);
+    if(p){
+      if(p.local)return;
+      if(p.sec&&p.sec!==sec){try{c.send({t:'err',e:['e_taken'],stop:true})}catch(e){}return}
+      if(!p.sec)p.sec=sec;
+      for(const [k,o] of conns)if(o!==c&&o.pid===id){conns.delete(k);try{o.close()}catch(e){}}
+      p.on=true;c.pid=id;conns.set(c.peer,c);commit();return;
+    }
+    if(S.over){c.send({t:'err',e:['e_over'],stop:true});return}
+    if(S.players.length>=S.cfg.max){c.send({t:'err',e:['e_full',S.cfg.max],stop:true});return}
+    for(const [k,q] of pending)if(q.id===id)pending.delete(k);
+    pending.set(c.peer,{c,id,name,sec});
+    try{c.send({t:'wait'})}catch(e){}
+    drawPending();toast(t('wantsIn',name));try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}
+    return;
+  }
+  if(!c.pid||!conns.has(c.peer))return;
+  let err;snap();
+  if(d.t==='act'&&['fold','call','allin','bet'].includes(d.a))err=act(S,c.pid,d.a,d.amt);
+  else if(d.t==='reload')err=reload(S,c.pid,true);
+  else{hist.pop();return}
+  if(err){hist.pop();try{c.send({t:'err',e:err})}catch(x){}return}
+  commit();
+}
+
+/* ---------- red: jugador ---------- */
+let stopped=false;
+function startGuest(code){
+  role='guest';S=null;stopped=false;show('table');render();
+  LS.set('fp-guest',{code});
+  if(!window.Peer){setNet('n_conn');setTimeout(()=>startGuest(code),1500);return}
+  setNet('n_conn');
+  peer=new Peer({debug:0});
+  peer.on('open',connect);
+  peer.on('disconnected',()=>{try{if(!peer.destroyed)peer.reconnect()}catch(e){}});
+  peer.on('error',e=>{if(e.type==='peer-unavailable'){setNet('n_nf',code);later()}else setNet('n_prob',e.type)});
+  function later(){if(stopped)return;clearTimeout(retry);retry=setTimeout(connect,3000)}
+  function connect(){
+    if(!peer||peer.destroyed||!peer.open)return;
+    const c=peer.connect(PFX+code,{reliable:true});hostConn=c;
+    c.on('open',()=>{setNet('n_ok');c.send({t:'join',id:me.id,sec:me.sec,name:me.name})});
+    c.on('data',d=>{if(!d||typeof d!=='object')return;if(d.t==='state'&&d.s&&Array.isArray(d.s.players)){S=d.s;off=Date.now()-(d.s.now||Date.now());setNet('n_ok');render()}else if(d.t==='wait')setNet('waitApproval');else if(d.t==='err'&&Array.isArray(d.e)){const m=t(...d.e.map(fmtArg));toast(m);if(d.stop){stopped=true;setNet(...d.e.map(fmtArg));try{c.close()}catch(e){}}}});
+    c.on('close',()=>{if(hostConn===c&&!stopped){setNet('n_cut');later()}});
+  }
+}
+function send(msg){
+  if(role==='host'){hostDo(s=>msg.t==='reload'?reload(s,actor,false):act(s,actor,msg.a,msg.amt))}
+  else if(hostConn&&hostConn.open)hostConn.send(msg);
+  else toast(t('e_conn'));
+  $('#aAmt').value='';$('#raise').hidden=true;
+}
+
+/* ---------- pantalla ---------- */
+const val=p=>p.c?stk(S,p):p.tot;
+function render(){
+  if(!S){$('#overBox').hidden=true;$('#tCode').textContent=t('room')+' '+(LS.get('fp-guest')?.code||'');$('#tStreet').textContent='';$('#tPot').textContent='–';$('#tPotChips').innerHTML='';$('#meBox').hidden=true;$('#pList').innerHTML='';$('#log').innerHTML='';$('#hostBox').hidden=true;return}
+  const pot=potOf(S),tc=maxBet(S),u=unit(S);
+  $('#tCode').textContent=t('room')+' '+S.code;
+  $('#tStreet').textContent=S.over?t('over'):S.hand.live?`${t('hand',S.hand.n)} · ${t('streets')[S.hand.street]}`:S.hand.n?t('waitNext'):t('waitStart');
+  $('#tPot').textContent=money(pot);
+  const pc=[];decomp(S,pot).forEach((n,i)=>{for(let k=0;k<Math.min(n,2)&&pc.length<6;k++)pc.push(chipHtml(S.cfg.chips[i].col,22))});
+  $('#tPotChips').innerHTML=pc.join('');
+  const aid=role==='host'?actor:me.id,p=find(S,aid);
+  $('#meBox').hidden=!p||!p.c;
+  $('#bMe').hidden=!(role==='host'&&aid!==me.id);
+  if(p&&p.c){
+    const have=stk(S,p);
+    $('#meWho').textContent=role==='host'&&aid!==me.id?t('playingFor',p.name):`${p.name} ${t('you')}`;
+    $('#meStack').textContent=money(have);
+    $('#meIn').textContent=t('paidIn',money(p.bought));
+    $('#meChips').innerHTML=S.cfg.chips.map((c,i)=>p.c[i]?`<div>${chipHtml(c.col)}<b>×${nf(p.c[i])}</b><small>${esc(money(c.v))}</small></div>`:'').join('');
+    const can=S.hand.live&&!p.folded&&have>0&&!S.over;
+    $('#meActs').hidden=!can;if(!can)$('#raise').hidden=true;
+    const need=Math.max(0,tc-p.bet),fl=x=>Math.floor(x/u)*u;
+    $('#aCall').textContent=need?t('call',money(Math.min(need,have))):t('check');
+    const r=$('#aRange'),mn=Math.min(have,Math.max(u,need));r.min=mn;r.max=have;r.step=u;
+    $('#aQuick').innerHTML=[['+'+money(S.lv.bb),need+S.lv.bb],[t('half'),fl(pot/2)],[t('potB'),fl(pot)],[t('raise2'),tc?2*tc-p.bet:2*S.lv.bb]].filter(x=>x[1]>0&&x[1]<=have).map(([l,n])=>`<button data-q="${n}">${esc(l)}</button>`).join('');
+    const out=have<=0&&!(S.hand.live&&p.put>0)&&!S.over;
+    $('#bReload').hidden=!out;$('#bReload').textContent=t('reload',money(startTotal(S)));
+    $('#meNote').textContent=S.over?(role==='host'?'':t('overGuest')):out?t('outOf'):!S.hand.live?t(role==='host'?'noteHost':'noteGuest'):p.folded?t('noteFolded'):have<=0?t('noteAllin'):p.bet?t('noteBet',money(p.bet)):'';
+  }
+  const P=S.players,mi=P.findIndex(x=>x.id===me.id),others=mi<0?P.slice():[...P.slice(mi+1),...P.slice(0,mi)];
+  const n=others.length,felt=$('#felt'),W=felt.clientWidth||360,H=n<=6?420:n<=9?500:560,sm=n>6;
+  felt.style.height=H+'px';felt.classList.toggle('sm',sm);
+  const sw=sm?78:90,sh=sm?48:100,rx=W/2-sw/2-4,ry=H/2-sh/2-6,lv=S.hand.live;
+  const a0=(sm?118:135)*Math.PI/180,a1=(sm?422:405)*Math.PI/180,K=400,cum=[0];
+  for(let k=1;k<=K;k++){const t0=a0+(a1-a0)*(k-1)/K,t1=a0+(a1-a0)*k/K;cum.push(cum[k-1]+Math.hypot(rx*(Math.cos(t1)-Math.cos(t0)),ry*(Math.sin(t1)-Math.sin(t0))))}
+  const ang=others.map((_,i)=>{const target=cum[K]*(i+1)/(n+1);let k=1;while(k<K&&cum[k]<target)k++;return a0+(a1-a0)*k/K});
+  $('#pList').innerHTML=others.map((x,i)=>{
+    const th=ang[i],L=Math.round(W/2+rx*Math.cos(th)),T=Math.round(H/2+ry*Math.sin(th));
+    const isD=lv&&x.id===S.hand.d,isB=lv&&(x.id===S.hand.sb||x.id===S.hand.bb),fo=x.folded&&lv,off=!x.on&&!x.local;
+    const roles=[isD?t('tD'):'',lv&&x.id===S.hand.sb?t('tSB'):'',lv&&x.id===S.hand.bb?t('tBB'):''].filter(Boolean).join(' · ');
+    const line=fo?t('folded'):off?t('disc'):x.bet?[roles,money(x.bet)].filter(Boolean).join(' · '):roles||(x.local?t('nophone'):'');
+    const cls=['seat',isD?'d':'',isB&&!isD?'b':'',fo?'out':'',off?'off':'',role==='host'&&x.id===actor?'sel':''].join(' ');
+    return `<button class="${cls}" style="left:${L}px;top:${T}px" data-p="${esc(x.id)}" ${role==='host'?'':'tabindex="-1"'}><div class="av">${esc((x.name||'?').trim().charAt(0).toUpperCase())}</div><div class="bx"><div class="nm">${esc(x.name)}</div><div class="tt">${esc(money(val(x)))}</div></div><div class="bt">${esc(line)}</div></button>`}).join('')+(mi<0?'':(()=>{const x=P[mi],isD=lv&&x.id===S.hand.d,roles=[isD?t('tD'):'',lv&&x.id===S.hand.sb?t('tSB'):'',lv&&x.id===S.hand.bb?t('tBB'):''].filter(Boolean).join(' · ');
+    return `<button class="seat me${x.folded&&lv?' out':''}" id="meSeat" style="left:${Math.round(W/2)}px;top:${Math.round(H/2+ry-24)}px" ${role==='host'?'':'tabindex="-1"'}><div class="av">${esc((x.name||'?').trim().charAt(0).toUpperCase())}</div><div class="bx"><div class="nm">${esc((w=>w.charAt(0).toUpperCase()+w.slice(1))(t('you').replace(/[()]/g,'')))}</div><div class="tt">${esc(money(val(x)))}</div></div><div class="bt">${esc([roles,x.bet?money(x.bet):''].filter(Boolean).join(' · '))}</div></button>`})());
+  drawPending();
+  $('#hostBox').hidden=role!=='host'||S.over;$('#overBox').hidden=role!=='host'||!S.over;
+  drawClock();
+  if(role==='host'){$('#hClock').hidden=!S.cfg.timer.on;$('#hClock').textContent=t(S.lv.left!=null?'resumeC':'pause');$('#hClock').disabled=!S.lv.end&&S.lv.left==null;$('#hNew').disabled=S.hand.live;$('#hStreet').disabled=!S.hand.live||S.hand.street>=3;$('#hAward').disabled=!pot;$('#hUndo').disabled=!hist.length}
+  $('#log').innerHTML=S.log.slice(0,8).map(e=>`<div>${esc(lgText(e))}</div>`).join('');
+}
+window.addEventListener('resize',()=>{if(!$('#table').hidden)render()});
+
+function drawClock(){
+  const e=$('#tLvl');if(!S||!S.cfg.timer||!S.cfg.timer.on||S.over){e.hidden=true;return}
+  e.hidden=false;
+  let tail;
+  if(S.lv.end){const ms=Math.max(0,S.lv.end-(Date.now()-off)),sec=Math.ceil(ms/1000);tail=t('nextIn',`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`)}
+  else tail=t(S.lv.last?'lastLv':S.lv.left!=null?'paused':'startsFirst');
+  const nx=!S.lv.last&&blindsAt(S,S.lv.n+1);
+  e.textContent=`${t('level',S.lv.n)} · ${t('blindsNow',money(S.lv.sb),money(S.lv.bb))} · ${tail}${nx?' · '+t('nextBl',money(nx[0]),money(nx[1])):''}`;
+}
+function blindsAt(s,k){
+  const {sb,bb,timer:tm}=s.cfg;if(k<=1)return [sb,bb];
+  if(tm.mode==='man')return tm.levels[k-2]||null;
+  const f=(tm.mode==='x4'?4:2)**(k-1);return [sb*f,bb*f];
+}
+function levelUp(s){
+  const k=s.lv.n+1,b=blindsAt(s,k);
+  if(!b){s.lv.end=null;s.lv.last=true;return}
+  s.lv.n=k;[s.lv.sb,s.lv.bb]=b;
+  s.lv.end+=s.cfg.timer.min*60000;
+  if(!blindsAt(s,k+1)){s.lv.end=null;s.lv.last=true}
+  log(s,'lg_level',{m:s.lv.sb},{m:s.lv.bb},k);
+}
+setInterval(()=>{
+  if(role==='host'&&S&&!S.over&&S.cfg.timer&&S.cfg.timer.on&&S.lv.end&&Date.now()>=S.lv.end){let g=0;while(S.lv.end&&Date.now()>=S.lv.end&&g++<50)levelUp(S);commit();if(navigator.vibrate)try{navigator.vibrate(300)}catch(e){}toast(t('applyNext'))}
+  drawClock();
+},1000);
+function infoSheet(){
+  const chips=S?S.cfg.chips:null;
+  sheet(`<h2>${t('valuesT')}</h2>${chips?`<table><thead><tr><th></th><th>${t('value')}</th><th>${t('qty')}</th></tr></thead><tbody>${chips.map(c=>`<tr><td>${chipHtml(c.col)}</td><td>${esc(money(c.v))}</td><td>${nf(c.q)}</td></tr>`).join('')}</tbody></table>
+  <p class="note">${t('startW')} <b>${esc(money(startTotal(S)))}</b> · ${t('sb')} ${esc(money(S.lv.sb))} · ${t('bb')} ${esc(money(S.lv.bb))}${S.cfg.timer.on?' · '+esc(t('timerInfo',S.cfg.timer.min)):''}</p>`:''}
+  <label>${t('lang')}</label><div class="langs" style="justify-content:flex-start;margin:0">${langBtns()}</div>
+  <div class="col" style="margin-top:14px"><button data-x="close">${t('close')}</button></div>`);
+}
+function moneySheet(){
+  if(!S)return;
+  const {rows,pay}=settle(S);
+  const txt=`${t('title')} · ${t('room')} ${S.code}\n`+rows.map(r=>`${r.name}: ${r.res>0?'+':''}${money(r.res)}`).join('\n')+'\n\n'+(pay.length?t('payments')+':\n'+pay.map(x=>`${x.f} → ${x.t}: ${money(x.a)}`).join('\n'):t('nobody'));
+  sheet(`<h2>${S.over?t('finalAcc'):t('howGo')}</h2>
+  ${potOf(S)?`<p class="note">${t('potNote')}</p>`:''}${S.over&&role==='host'&&fb&&!user?`<p class="note">${t('loginToSave')}</p>`:''}
+  <table><thead><tr><th>${t('player')}</th><th>${t('has')}</th><th>${t('paid')}</th><th>${t('result')}</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(money(r.val))}</td><td>${esc(money(r.in))}</td><td class="${r.res>0?'pos':r.res<0?'neg':''}">${r.res>0?'+':''}${esc(money(r.res))}</td></tr>`).join('')}
+  </tbody></table>
+  <h2 style="font-size:22px;margin-top:16px">${t('whoPays')}</h2>
+  ${pay.length?pay.map(x=>`<div class="chk">${esc(x.f)} → ${esc(x.t)}<span style="margin-left:auto">${esc(money(x.a))}</span></div>`).join(''):`<p>${t('nobody')}</p>`}
+  <div class="col" style="margin-top:14px"><button class="red" id="cpy">${t('copyWa')}</button>${S.over&&role==='host'?`<button data-x="again">${t('again')}</button><button data-x="newcfg">${t('newCfg')}</button>`:''}<button data-x="close">${t('close')}</button></div>`);
+  $('#cpy').onclick=()=>copy(txt);
+}
+function playerSheet(pid){
+  const p=find(S,pid);if(!p)return;
+  sheet(`<h2>${esc(p.name)}</h2><p class="note">${esc(money(stk(S,p)))} · ${esc(t('paidIn',money(p.bought)))} · ${esc(t('entries',p.buys))}</p>
+  <div class="col">
+    <button data-x="actor">${esc(t('playFor',p.name))}</button>
+    <button data-x="reload">${esc(t('reloadFor',money(startTotal(S))))}</button>
+    ${p.local||p.id===me.id?'':`<button data-x="unlock">${t('unlock')}</button>`}
+    ${p.id!==me.id?`<button data-x="rm">${t('remove')}</button>`:''}
+    <button data-x="close">${t('close')}</button>
+  </div>`);
+  $('#sheet').dataset.pid=pid;
+}
+
+/* ---------- cuentas (Firebase) ---------- */
+// Pegá acá la configuración de tu proyecto de Firebase (ver instrucciones). Con null, la app funciona sin cuentas.
+const FIREBASE_CONFIG=null;
+const FBV='13.4.0';
+const LEGAL_V='2026-12-14';
+let fb=null,user=null,uname='',authMode='login',games=[];
+const loadJs=src=>new Promise((ok,ko)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=ko;document.head.appendChild(e)});
+async function initFb(){
+  if(!FIREBASE_CONFIG)return;
+  try{
+    if(!window.firebase){for(const m of ['app','auth','firestore'])await loadJs(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}-compat.js`)}
+    firebase.initializeApp(FIREBASE_CONFIG);
+    fb={auth:firebase.auth(),db:firebase.firestore()};
+    fb.auth.onAuthStateChanged(async u=>{
+      user=u;uname=u?(u.displayName||''):'';
+      if(u&&!uname){try{const d=await fb.db.collection('users').doc(u.uid).get();if(d.exists)uname=d.data().username||''}catch(e){}}
+      if(u&&uname&&!me.name){me.name=uname;LS.set('fp-me',me)}
+      drawAcct();
+    });
+  }catch(e){fb=null;drawAcct()}
+}
+function drawAcct(){
+  const a=$('#acct');
+  if(!FIREBASE_CONFIG){a.innerHTML='';return}
+  a.innerHTML=user?`<span>${esc(t('hi',uname||user.email))}${user.emailVerified?'':` · <em style="color:var(--gold);font-style:normal">${t('unverified')}</em>`}</span>${user.emailVerified?'':`<button data-a="resend">${t('resend')}</button>`}<button class="gold" data-a="hist">${t('myGames')}</button><button data-a="logout">${t('logout')}</button>`:`<button data-a="auth">${t('acctIn')}</button>`;
+}
+function authErr(e){const c=(e&&e.code)||'';return t(c.includes('email-already')?'e_inuse':c.includes('weak-password')?'e_pass':c.includes('invalid-email')?'e_mail':c.includes('network')?'e_net':c.includes('too-many')?'e_many':'e_auth')}
+function drawAuth(){
+  const reg=authMode==='reg';
+  $('#tLogin').setAttribute('aria-pressed',!reg);$('#tReg').setAttribute('aria-pressed',reg);
+  $('#uRow').hidden=!reg;$('#aForgot').hidden=reg;$('#termsRow').hidden=!reg;
+  $('#termsTxt').innerHTML=esc(t('acceptTerms','\u0001','\u0002')).replace('\u0001',`<a href="legal.html#terminos" target="_blank" rel="noopener">${esc(t('termsW'))}</a>`).replace('\u0002',`<a href="legal.html#privacidad" target="_blank" rel="noopener">${esc(t('privW'))}</a>`);
+  $('#aPass').autocomplete=reg?'new-password':'current-password';
+  $('#aHelp').textContent=reg?t('passHelp'):'';
+  $('#aGo').textContent=t(reg?'register':'login');
+  if(!FIREBASE_CONFIG)$('#authMsg').textContent=t('notConf');
+}
+$('#fAuth').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!fb){$('#authMsg').textContent=t('notConf');return}
+  const mail=$('#aMail').value.trim(),pass=$('#aPass').value,un=$('#aUser').value.trim().slice(0,18);
+  if(authMode==='reg'&&!un){$('#authMsg').textContent=t('e_user');return}
+  if(authMode==='reg'&&!$('#aTerms').checked){$('#authMsg').textContent=t('e_terms');return}
+  if(pass.length<6){$('#authMsg').textContent=t('e_pass');return}
+  $('#aGo').disabled=true;$('#authMsg').textContent=t('loading');
+  try{
+    if(authMode==='reg'){
+      const r=await fb.auth.createUserWithEmailAndPassword(mail,pass);
+      await r.user.updateProfile({displayName:un});uname=un;
+      await fb.db.collection('users').doc(r.user.uid).set({username:un,email:mail,created:Date.now(),terms:{version:LEGAL_V,acceptedAt:Date.now()}});
+      me.name=un;LS.set('fp-me',me);
+      try{await r.user.sendEmailVerification();toast(t('verifyMail'))}catch(e){}
+    }else await fb.auth.signInWithEmailAndPassword(mail,pass);
+    $('#aPass').value='';$('#authMsg').textContent='';drawAcct();show('home');
+  }catch(err){$('#authMsg').textContent=authErr(err)}
+  $('#aGo').disabled=false;
+});
+async function forgot(){
+  if(!fb){$('#authMsg').textContent=t('notConf');return}
+  const mail=$('#aMail').value.trim();if(!mail){$('#authMsg').textContent=t('e_mail');return}
+  try{await fb.auth.sendPasswordResetEmail(mail);$('#authMsg').textContent=t('resetSent')}catch(err){$('#authMsg').textContent=authErr(err)}
+}
+async function saveGame(s){
+  if(!fb||!user)return;
+  if(!user.emailVerified){try{await user.reload();user=fb.auth.currentUser||user}catch(e){}}
+  if(!user.emailVerified){toast(t('notVerified'));return}
+  const {rows,pay}=settle(s);
+  const rec={code:s.code,startedAt:s.started||null,endedAt:Date.now(),currency:s.cfg.currency,hands:s.hand.n,host:me.name,players:rows.map(r=>({name:r.name,in:r.in,val:r.val,res:r.res})),pay,chips:s.cfg.chips.map(c=>({v:c.v,q:c.q,col:c.col}))};
+  try{await fb.db.collection('users').doc(user.uid).collection('games').add(rec);toast(t('saved'))}catch(e){toast(t('saveErr'))}
+}
+async function downloadData(){
+  if(!fb||!user)return;
+  try{
+    const ref=fb.db.collection('users').doc(user.uid),p=await ref.get(),q=await ref.collection('games').get();
+    const data={exportedAt:new Date().toISOString(),account:{uid:user.uid,email:user.email,emailVerified:user.emailVerified,profile:p.exists?p.data():null},games:q.docs.map(d=>d.data()),thisDevice:{name:me.name,language:lang}};
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='mis-datos-fichas.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+  }catch(e){toast(t('e_net'))}
+}
+async function deleteAccount(){
+  if(!fb||!user)return;
+  const pass=$('#dPass').value;if(!pass){$('#dMsg').textContent=t('e_auth');return}
+  $('#dMsg').textContent=t('loading');
+  try{
+    await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email,pass));
+    const ref=fb.db.collection('users').doc(user.uid);
+    const q=await ref.collection('games').get();
+    for(const d of q.docs)await d.ref.delete();
+    await ref.delete();
+    await user.delete();
+    closeSheet();toast(t('deleted'));user=null;drawAcct();show('home');
+  }catch(err){$('#dMsg').textContent=authErr(err)}
+}
+async function openHist(){
+  try{await user.reload();user=fb.auth.currentUser||user;drawAcct()}catch(e){}
+  show('hist');$('#hList').innerHTML=`<p class="small">${t('loading')}</p>`;
+  try{
+    const q=await fb.db.collection('users').doc(user.uid).collection('games').orderBy('endedAt','desc').limit(50).get();
+    games=q.docs.map(d=>d.data());
+    $('#hList').innerHTML=games.length?games.map((g,i)=>{
+      const mine=(g.players||[]).find(r=>r.name===g.host),res=mine?mine.res:0;
+      const d=new Date(g.endedAt).toLocaleString(t('loc'),{dateStyle:'medium',timeStyle:'short'});
+      return `<button class="gcard" data-g="${i}"><div class="r1"><b>${esc(g.code)}</b><span class="${res>0?'up':res<0?'down':''}">${res>0?'+':''}${esc(money(res,g.currency))}</span></div><div class="r2">${esc(d)} · ${esc(t('playersN',(g.players||[]).length))} · ${esc(((g.hands||0)===1?t('hand1'):t('handsN',g.hands||0)))}</div></button>`}).join(''):`<p>${t('noGames')}</p>`;
+  }catch(e){$('#hList').innerHTML=`<p>${esc(t('e_net'))}</p>`}
+}
+function gameSheet(g){
+  const cur=g.currency,rows=g.players||[],pay=g.pay||[];
+  const txt=`${t('title')} · ${t('room')} ${g.code}\n`+rows.map(r=>`${r.name}: ${r.res>0?'+':''}${money(r.res,cur)}`).join('\n')+'\n\n'+(pay.length?t('payments')+':\n'+pay.map(x=>`${x.f} → ${x.t}: ${money(x.a,cur)}`).join('\n'):t('nobody'));
+  sheet(`<h2>${esc(t('room'))} ${esc(g.code)}</h2><p class="note">${esc(new Date(g.endedAt).toLocaleString(t('loc'),{dateStyle:'full',timeStyle:'short'}))} · ${esc(((g.hands||0)===1?t('hand1'):t('handsN',g.hands||0)))}</p>
+  <table><thead><tr><th>${t('player')}</th><th>${t('has')}</th><th>${t('paid')}</th><th>${t('result')}</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(money(r.val,cur))}</td><td>${esc(money(r.in,cur))}</td><td class="${r.res>0?'pos':r.res<0?'neg':''}">${r.res>0?'+':''}${esc(money(r.res,cur))}</td></tr>`).join('')}</tbody></table>
+  <h2 style="font-size:22px;margin-top:16px">${t('whoPays')}</h2>
+  ${pay.length?pay.map(x=>`<div class="chk">${esc(x.f)} → ${esc(x.t)}<span style="margin-left:auto">${esc(money(x.a,cur))}</span></div>`).join(''):`<p>${t('nobody')}</p>`}
+  <div class="col" style="margin-top:14px"><button class="red" id="cpy">${t('copyWa')}</button><button data-x="close">${t('close')}</button></div>`);
+  $('#cpy').onclick=()=>copy(txt);
+}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-g]');if(g){gameSheet(games[+g.dataset.g]);return}
+  const a=e.target.closest('[data-a]');if(!a)return;
+  const k=a.dataset.a;
+  if(k==='auth'){authMode='login';$('#authMsg').textContent='';drawAuth();show('auth')}
+  else if(k==='tabLogin'){authMode='login';$('#authMsg').textContent='';drawAuth()}
+  else if(k==='tabReg'){authMode='reg';$('#authMsg').textContent='';drawAuth()}
+  else if(k==='forgot')forgot();
+  else if(k==='logout'){fb&&fb.auth.signOut()}
+  else if(k==='hist')openHist();
+  else if(k==='resend'){user&&user.sendEmailVerification().then(()=>toast(t('sentAgain'))).catch(err=>toast(authErr(err)))}
+  else if(k==='delAcct'){sheet(`<h2>${t('delQ')}</h2><p>${t('delTxt')}</p><label for="dPass">${t('password')}</label><input id="dPass" type="password" autocomplete="current-password"><p class="note" id="dMsg"></p><div class="col" style="margin-top:12px"><button class="red" data-a="delGo">${t('delGo')}</button><button data-x="close">${t('cancel')}</button></div>`)}
+  else if(k==='delGo')deleteAccount();
+  else if(k==='dlData')downloadData();
+});
+
+/* ---------- setup de fichas ---------- */
+let rows=[{v:10,q:20,col:COLORS[0]},{v:50,q:20,col:COLORS[1]},{v:100,q:10,col:COLORS[2]},{v:500,q:5,col:COLORS[4]}];
+function drawRows(){
+  $('#cRows').innerHTML=rows.map((r,i)=>`<div class="crow">
+    <button type="button" class="chip" style="--c:${r.col}" data-col="${i}" aria-label="color"></button>
+    <input type="number" inputmode="decimal" min="0" step="any" value="${r.v}" data-v="${i}" aria-label="${t('value')}">
+    <select data-q="${i}" aria-label="${t('qty')}">${QTY.map(q=>`<option ${q===r.q?'selected':''}>${q}</option>`).join('')}</select>
+    <button type="button" class="x" data-rm="${i}" aria-label="−" ${rows.length<2?'disabled':''}>✕</button></div>`).join('');
+  $('#cAdd').hidden=rows.length>=10;setupRate();
+}
+function setupRate(){
+  const cur=$('#sCur').value,tot=rows.reduce((a,r)=>a+(cents(r.v)||0)*r.q,0);
+  $('#sRate').textContent=t('perPlayer',money(tot,cur));
+}
+$('#cRows').addEventListener('input',e=>{const i=e.target.dataset.v??e.target.dataset.q;if(i==null)return;if('v' in e.target.dataset)rows[i].v=e.target.value;else rows[i].q=+e.target.value;setupRate()});
+$('#cRows').addEventListener('change',e=>{if('q' in e.target.dataset){rows[e.target.dataset.q].q=+e.target.value;setupRate()}});
+$('#cRows').addEventListener('click',e=>{
+  const c=e.target.closest('[data-col]');if(c){const r=rows[c.dataset.col];r.col=COLORS[(COLORS.indexOf(r.col)+1)%COLORS.length];drawRows();return}
+  const x=e.target.closest('[data-rm]');if(x){rows.splice(+x.dataset.rm,1);drawRows()}
+});
+$('#cAdd').onclick=()=>{if(rows.length>=10)return;const used=rows.map(r=>r.col);const max=Math.max(...rows.map(r=>+r.v||0));rows.push({v:max?max*2:10,q:10,col:COLORS.find(c=>!used.includes(c))||COLORS[0]});drawRows()};
+$('#sMax').innerHTML=Array.from({length:11},(_,i)=>i+2).map(n=>`<option ${n===12?'selected':''}>${n}</option>`).join('');
+let lvls=[];
+function showMan(){const on=$('#sTimer').checked;$('#tOpts').hidden=!on;$('#mLv').hidden=!on||$('#sMode').value!=='man';if(!$('#mLv').hidden&&!lvls.length){const a=+$('#sSb').value||0,b=+$('#sBb').value||0;lvls=[2,4,8,16].map(f=>[a*f,b*f])}drawLv()}
+function drawLv(){$('#lvRows').innerHTML=lvls.map((l,i)=>`<div class="lvr"><span>${t('lvShort',i+2)}</span><input type="number" inputmode="decimal" min="0" step="any" value="${l[0]}" data-ls="${i}" aria-label="${t('sb')}"><input type="number" inputmode="decimal" min="0" step="any" value="${l[1]}" data-lb="${i}" aria-label="${t('bb')}"><button type="button" class="x" data-lr="${i}" aria-label="−">✕</button></div>`).join('');$('#lvAdd').hidden=lvls.length>=14}
+$('#sTimer').addEventListener('change',showMan);$('#sMode').addEventListener('change',showMan);
+$('#lvRows').addEventListener('input',e=>{const d=e.target.dataset;if(d.ls!=null)lvls[d.ls][0]=e.target.value;if(d.lb!=null)lvls[d.lb][1]=e.target.value});
+$('#lvRows').addEventListener('click',e=>{const x=e.target.closest('[data-lr]');if(x){lvls.splice(+x.dataset.lr,1);drawLv()}});
+$('#lvAdd').onclick=()=>{const l=lvls[lvls.length-1]||[+$('#sSb').value||0,+$('#sBb').value||0];lvls.push([+l[0]*2,+l[1]*2]);drawLv()};
+function fillTimerOpts(){const m=$('#sMin').value||'15',md=$('#sMode').value||'x2';$('#sMin').innerHTML=Array.from({length:12},(_,i)=>(i+1)*5).map(n=>`<option value="${n}" ${String(n)===m?'selected':''}>${t('mins',n)}</option>`).join('');$('#sMode').innerHTML=[['x2','modeX2'],['x4','modeX4'],['man','modeMan']].map(([v,k])=>`<option value="${v}" ${v===md?'selected':''}>${t(k)}</option>`).join('')}
+$('#sCur').innerHTML=CURS.map(c=>`<option>${c}</option>`).join('');
+$('#sCur').addEventListener('change',setupRate);
+
+/* ---------- eventos ---------- */
+document.addEventListener('click',e=>{
+  const lg=e.target.closest('[data-lang]');if(lg){lang=lg.dataset.lang;LS.set('fp-lang',lang);applyLang();if(!$('#ov').hidden&&$('#sheet .langs'))infoSheet();if(!$('#setup').hidden)drawRows();return}
+  const g=e.target.closest('[data-go]');if(g){show(g.dataset.go);return}
+  const q=e.target.closest('#aQuick [data-q]');if(q){$('#aAmt').value=(+q.dataset.q)/100;$('#aRange').value=q.dataset.q;return}
+  if(e.target.closest('#meSeat')&&role==='host'){actor=me.id;render();return}
+  const pa=e.target.closest('[data-pa]');if(pa){acceptJoin(pa.dataset.pa);return}
+  const pr=e.target.closest('[data-pr]');if(pr){rejectJoin(pr.dataset.pr);return}
+  const pl=e.target.closest('[data-p]');if(pl&&role==='host'){playerSheet(pl.dataset.p);return}
+  const x=e.target.closest('[data-x]');if(!x)return;
+  const k=x.dataset.x,pid=$('#sheet').dataset.pid;
+  if(k==='close')return closeSheet();
+  if(k==='again'){if(hostDo(s=>{s.players.forEach(p=>{p.c=startCounts(s);p.bought=startTotal(s);p.buys=1;p.bet=0;p.put=0;p.folded=false});s.gone=[];s.hand={n:0,street:0,live:false,d:null};s.lv={n:1,sb:s.cfg.sb,bb:s.cfg.bb,end:null,left:null};s.over=false;s.started=Date.now();s.log=[];log(s,'lg_again',{m:startTotal(s)})})){hist=[];closeSheet();render()}return}
+  if(k==='newcfg'){closeSheet();try{for(const c of conns.values())c.close()}catch(x){}conns.clear();pending.clear();try{peer&&peer.destroy()}catch(x){}peer=null;S=null;role=null;hist=[];LS.del('fp-host');$('#bResume').hidden=true;$('#bNew').click();return}
+  if(k==='actor'){actor=pid;closeSheet();render();return}
+  if(k==='unlock'){const p=find(S,pid);if(p){p.sec=null;LS.set('fp-host',S);toast(t('unlocked'))}closeSheet();return}
+  if(k==='reload'){if(hostDo(s=>reload(s,pid,false)))closeSheet();return}
+  if(k==='rm'){if(hostDo(s=>removeP(s,pid))){if(actor===pid)actor=me.id;closeSheet()}return}
+  if(k==='addp'){const n=$('#xName').value.trim().slice(0,18);if(!n){toast(t('e_name'));return}if(hostDo(s=>{if(s.players.length>=s.cfg.max)return ['e_full',s.cfg.max];const p=mkP(s,'l'+uid(),n,true);p.folded=s.hand.live;s.players.push(p);log(s,'lg_join',n,{m:startTotal(s)})}))closeSheet();return}
+  if(k==='end'){if(hostDo(s=>{if(potOf(s))return ['e_pot'];s.over=true;s.hand.live=false;log(s,'lg_end')})){LS.del('fp-host');moneySheet();saveGame(S)}return}
+  if(k==='award'){const ids=[...document.querySelectorAll('#sheet input[name=w]:checked')].map(i=>i.value);if(hostDo(s=>award(s,ids)))closeSheet();return}
+});
+$('#aFold').onclick=()=>send({t:'act',a:'fold'});
+$('#aCall').onclick=()=>send({t:'act',a:'call'});
+$('#aAll').onclick=()=>send({t:'act',a:'allin'});
+$('#aRaise').onclick=()=>{const b=$('#raise');b.hidden=!b.hidden;if(!b.hidden&&S){const r=$('#aRange'),q=$('#aQuick [data-q]');r.value=q?q.dataset.q:r.min;$('#aAmt').value=(+r.value)/100}};
+$('#aRange').addEventListener('input',e=>{$('#aAmt').value=(+e.target.value)/100});
+$('#aAmt').addEventListener('input',e=>{const c=cents(e.target.value);if(c>0)$('#aRange').value=c});
+$('#bMe').onclick=()=>{actor=me.id;render()};
+const betNow=()=>{const c=cents($('#aAmt').value);if(!(c>0)){toast(t('e_amt'));return}send({t:'act',a:'bet',amt:c})};
+$('#aBet').onclick=betNow;
+$('#aAmt').addEventListener('keydown',e=>{if(e.key==='Enter')betNow()});
+$('#bReload').onclick=()=>send({t:'reload'});
+$('#bMoney').onclick=moneySheet;
+$('#bInfo').onclick=infoSheet;
+$('#bInvite').onclick=()=>{const code=S?S.code:LS.get('fp-guest')?.code;if(!code)return;const url=location.href.split('#')[0]+'#'+code;sheet(`<h2>${t('invite')}</h2><p>${t('inviteTxt')}</p><div style="font:600 34px Oswald,sans-serif;letter-spacing:.12em;margin:6px 0 12px">${esc(code)}</div><p class="note" style="word-break:break-all">${esc(url)}</p><div class="col"><button class="red" id="cpl">${t('copyLink')}</button><button data-x="close">${t('close')}</button></div>`);$('#cpl').onclick=()=>copy(url)};
+$('#hNew').onclick=()=>hostDo(newHand);
+$('#hClock').onclick=()=>hostDo(s=>{if(s.lv.end){s.lv.left=Math.max(0,s.lv.end-Date.now());s.lv.end=null;log(s,'lg_pause')}else if(s.lv.left!=null){s.lv.end=Date.now()+s.lv.left;s.lv.left=null;log(s,'lg_resume')}});
+$('#hStreet').onclick=()=>hostDo(nextStreet);
+$('#hUndo').onclick=()=>{if(!hist.length)return;S=JSON.parse(hist.pop());if(!find(S,actor))actor=me.id;commit()};
+$('#hAward').onclick=()=>{const c=S.players.filter(p=>!p.folded||!S.hand.live);sheet(`<h2>${esc(t('awardQ',money(potOf(S))))}</h2><p class="note">${t('awardHelp')}</p>${c.map(p=>`<label class="chk"><input type="checkbox" name="w" value="${esc(p.id)}" ${c.length===1?'checked':''}>${esc(p.name)}</label>`).join('')}<div class="col" style="margin-top:14px"><button class="red" data-x="award">${t('awardB')}</button><button data-x="close">${t('cancel')}</button></div>`)};
+$('#hAdd').onclick=()=>{sheet(`<h2>${t('noPhoneT')}</h2><p class="note">${esc(t('noPhoneHelp',money(startTotal(S))))}</p><label for="xName">${t('name')}</label><input id="xName" maxlength="18"><div class="col" style="margin-top:14px"><button class="red" data-x="addp">${t('add')}</button><button data-x="close">${t('cancel')}</button></div>`);$('#xName').focus()};
+$('#hEnd').onclick=()=>sheet(`<h2>${t('endQ')}</h2><p>${t('endTxt')}</p><div class="col"><button class="red" data-x="end">${t('endGo')}</button><button data-x="close">${t('keep')}</button></div>`);
+
+$('#bNew').onclick=()=>{$('#sName').value=me.name;show('setup');drawRows();if(!$('#sSb').value){$('#sSb').value=10;$('#sBb').value=20}};
+$('#bJoin').onclick=()=>{$('#jName').value=me.name;show('join')};
+$('#fSetup').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('#sName').value.trim().slice(0,18);if(!name){toast(t('e_name'));return}
+  const cur=$('#sCur').value;
+  const chips=rows.map(r=>({v:cents(r.v),q:r.q,col:r.col}));
+  if(chips.some(c=>!(c.v>0)))return toast(t('e_val'));
+  if(new Set(chips.map(c=>c.v)).size!==chips.length)return toast(t('e_dup'));
+  chips.sort((a,b)=>b.v-a.v);
+  const u=chips[chips.length-1].v;
+  if(chips.some(c=>c.v%u))return toast(t('e_div',money(u,cur)));
+  const sb=cents($('#sSb').value||0)||0,bb=cents($('#sBb').value||0)||0;
+  if(sb%u||bb%u)return toast(t('e_blind',money(u,cur)));
+  me.name=name;LS.set('fp-me',me);
+  const code=rnd(5).toUpperCase();
+  const tm={on:$('#sTimer').checked,min:+$('#sMin').value,mode:$('#sMode').value,levels:[]};
+  if(tm.on&&tm.mode==='man'){tm.levels=lvls.map(l=>[cents(l[0])||0,cents(l[1])||0]).filter(l=>l[0]>0||l[1]>0);if(tm.levels.some(l=>l[0]%u||l[1]%u))return toast(t('e_blind',money(u,cur)));if(!tm.levels.length)tm.on=false}
+  S={code,started:Date.now(),cfg:{currency:cur,chips,sb,bb,max:+$('#sMax').value,timer:tm},lv:{n:1,sb,bb,end:null,left:null},players:[],gone:[],hand:{n:0,street:0,live:false,d:null},log:[],over:false};
+  S.players.push(mkP(S,me.id,me.name));log(S,'lg_open',code,{m:startTotal(S)});
+  hist=[];LS.set('fp-host',S);startHost();
+});
+$('#fJoin').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('#jName').value.trim().slice(0,18);if(!name){toast(t('e_name'));return}
+  const code=$('#jCode').value.trim().toUpperCase();if(code.length<4){toast(t('e_code'));return}
+  me.name=name;LS.set('fp-me',me);
+  history.replaceState(null,'','#'+code);startGuest(code);
+});
+
+/* ---------- inicio ---------- */
+$('#art').innerHTML=[['#d62839',5],['#1f5fd1',7],['#161616',4],['#f2c14e',6]].map(([c,n])=>`<div class="stk">${('<div class="ch" style="--c:'+c+'"></div>').repeat(n)}</div>`).join('');
+const saved=LS.get('fp-host');
+if(saved&&!saved.over&&saved.cfg&&Array.isArray(saved.cfg.chips)&&saved.lv){$('#bResume').hidden=false;$('#bResume').onclick=()=>{S=saved;hist=[];startHost()}}
+applyLang();initFb();
+/* ---------- instalar como app ---------- */
+{
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  let dip=null;
+  if(!standalone&&(isIOS||/android/i.test(navigator.userAgent)))$('#bInstall').hidden=false;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;if(!standalone)$('#bInstall').hidden=false});
+  addEventListener('appinstalled',()=>{$('#bInstall').hidden=true});
+  $('#bInstall').onclick=async()=>{
+    if(dip){dip.prompt();try{const r=await dip.userChoice;if(r.outcome==='accepted')$('#bInstall').hidden=true}catch(e){}dip=null;return}
+    sheet(`<h2>${t(isIOS?'iosT':'andT')}</h2><ol class="steps">${t(isIOS?'iosSteps':'andSteps').map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="col"><button data-x="close">${t('done')}</button></div>`);
+  };
+  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+const h=location.hash.slice(1).toUpperCase();
+if(/^[A-Z0-9]{4,6}$/.test(h)){$('#jCode').value=h;$('#jName').value=me.name;show('join')}
+}
+</script>
+</body>
+</html>
